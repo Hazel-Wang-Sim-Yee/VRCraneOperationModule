@@ -21,7 +21,7 @@ public class CraneMove : MonoBehaviour
     void Start()
     {
         Events.Instance.onMoveSouth += MoveSouth;
-        Events.Instance.onMoveFront += MoveNorth;
+        Events.Instance.onMoveNorth += MoveNorth;
         Events.Instance.onStopMovement += StopMovement;
     }
 

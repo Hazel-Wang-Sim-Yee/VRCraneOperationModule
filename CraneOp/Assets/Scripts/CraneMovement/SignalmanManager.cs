@@ -10,7 +10,7 @@ using System.Collections;
 
 public class SignalmanManager : MonoBehaviour
 {
-    float timeElapsed = 0f;
+    public float timeElapsed = 0f;
     public static SignalmanManager Instance;
 
     [Header("Signalman Settings")]
@@ -79,6 +79,10 @@ public class SignalmanManager : MonoBehaviour
             target.SetActive(false);
         }
 
+        if (craneSequence.isPracticeMode){
+            ShowTarget(true);
+            return;
+        }
         // Initialize the incorrect signals count in the UI
         UI.Instance.UpdateScoreText("IncorrectSignalsText", incorrectSignals, "Incorrect Signals");
         craneOpsUis.SetActive(false);
@@ -88,12 +92,9 @@ public class SignalmanManager : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!isLoadAttached)
-        {
-            signalmanSignal.text = "Waiting for load to be attached";
-            return;
-        }
         if (craneSequence.hasOperationCompleted) return;
+        if (craneSequence.isPracticeMode) return;
+        if (!craneSequence.hasOperationStarted) return;
         FindSignalDirection();
         targets[currentSignalIndex].SetActive(true); // Ensure the current target area is active
         if (craneSequence.hasOperationCompleted) return; // Stop updating the time and incorrect signals if the operation is complete

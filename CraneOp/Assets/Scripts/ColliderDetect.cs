@@ -179,16 +179,6 @@ public class ColliderDetect : MonoBehaviour
             }
         }
 
-        // LOAD AND GEAR CHECKER
-        if (CompareTag("GearChecker"))
-        {
-            var gearInteractable = other.GetComponentInParent<XRGrabInteractable>();
-            if (gearInteractable == null || gearInteractable.isSelected) return;
-            
-            // is this gear on the required list, and not already counted?
-            string gearName = gearInteractable.name.Replace("(Clone)", "").Trim();
-            loadSelector.AddGear(gearName, gearInteractable);
-        }
         if (gameObject.name == "CraneOpZoneCheck" && other.CompareTag("Player"))
             loadSelector.navigation.enabled = false;
     }

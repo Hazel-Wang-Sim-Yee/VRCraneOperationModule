@@ -21,6 +21,8 @@ public class LoadSelector : MonoBehaviour
     [SerializeField] List<GameObject> requiredGearObjects;
     [SerializeField] List<Image> requiredGearImages;
     [SerializeField] List<TextMeshProUGUI> requiredGearNames;
+    [SerializeField] Sprite defaultButtonSprite;
+    [SerializeField] Sprite selectedButtonSprite;
 
     [Header("Load")]
     [SerializeField] List<LoadDetails> allLoads;
@@ -36,13 +38,13 @@ public class LoadSelector : MonoBehaviour
     [Header("Load Tracking")]
     string currentSelectedOption = null;
     List<string> gearsToCheck;
-    int numberOfGearsFound;
+  
     [Tooltip("Put all the gears here")]
     [SerializeField] List<XRGrabInteractable> allGears;
-    [SerializeField] List<XRSocketInteractor> gearSockets;
-    List<XRGrabInteractable> placedGears;
     [SerializeField] Transform loadSpawnPos;
-    XRGrabInteractable rejectedGear;
+    //XRGrabInteractable rejectedGear;
+    [SerializeField] GameObject currentSpawnedLoad;
+    public Material highlightMaterial;
 
     [Header("Things To Unlock")]
     [SerializeField] List<GameObject> disables;
@@ -50,6 +52,8 @@ public class LoadSelector : MonoBehaviour
     public LineRenderer navigation;
     Coroutine waitingCoroutine;
     [SerializeField] LoadHookSettings loadHookSettings;
+
+    [SerializeField] XRSocketInteractor shackleSocket;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -73,9 +77,7 @@ public class LoadSelector : MonoBehaviour
             if (load.gearNames == null || load.gearNames.Count == 0) Debug.LogWarning("Name the gears.");
         }
         if (selectedOptionText != null) selectedOptionText.text = "Select a load.";
-        if (placedGears == null) placedGears = new List<XRGrabInteractable>();
         if (gearsToCheck == null) gearsToCheck = new List<string>();
-        foreach (XRSocketInteractor socket in gearSockets) socket.socketActive = false;
     }
 
     /// <summary>
@@ -91,19 +93,17 @@ public class LoadSelector : MonoBehaviour
             return;
         }
 
-        // Check if a correct gear is already placed. If it is, don't allow them to change load.
-        if (placedGears != null  && placedGears.Count > 0)
-        {
-            Debug.LogWarning($"Options are locked.");
-            return;
-        }
-
         if (string.IsNullOrEmpty(currentSelectedOption))
         {
             // lock every other option
             currentSelectedOption = optionName;
             foreach (Button b in loadOptions)
-                b.interactable = (b.name == optionName);
+            {
+               b.interactable = (b.name == optionName);
+               if (b.name == optionName)
+                    b.GetComponent<Image>().sprite = selectedButtonSprite;
+            }
+
             gearSelectionText.gameObject.SetActive(false);
             LoadReqGears(optionName);
         }
@@ -112,19 +112,27 @@ public class LoadSelector : MonoBehaviour
             // unlock all options
             currentSelectedOption = null;
             foreach (Button b in loadOptions)
+            {
                 b.interactable = true;
+                if (b.name == optionName)
+                    b.GetComponent<Image>().sprite = defaultButtonSprite;
+            }
+
             gearSelectionText.gameObject.SetActive(true);
             foreach(GameObject obj in requiredGearObjects) obj.SetActive(false);
+            foreach(var gear in allGears)
+            {
+                GearSettings settings = gear.GetComponent<GearSettings>();
+                if (settings == null) Debug.Log("Gear Settings now found", this);
+                settings.HighlightUnhighlight(false);
+            }                
             gearsToCheck.Clear();
-            placedGears.Clear();
-            numberOfGearsFound = 0;
         }
 
         LoadDetails details = GetLoad(currentSelectedOption);
         selectedOptionText.text = currentSelectedOption == null
             ? "Select a load."
-            : $"Current Selection: {currentSelectedOption}";
-        rejectedGear = null;
+            : $"Current Selection:\n{currentSelectedOption}";
     }
 
     /// <summary>
@@ -163,6 +171,22 @@ public class LoadSelector : MonoBehaviour
             requiredGearNames[i].text = details.gearNames[i];
             gearsToCheck.Add(details.gearNames[i]);
         }
+
+        foreach(var gear in allGears)
+        {
+            if (gearsToCheck.Contains(gear.name))
+            {
+                GearSettings settings = gear.GetComponent<GearSettings>();
+                if (settings == null) Debug.Log("Gear Settings now found", this);
+                settings.HighlightUnhighlight(true);
+            }
+            else
+            {
+                GearSettings settings = gear.GetComponent<GearSettings>();
+                if (settings == null) Debug.Log("Gear Settings now found", this);
+                settings.HighlightUnhighlight(false);
+            }
+        }
     }
 
     /// <summary>
@@ -173,15 +197,17 @@ public class LoadSelector : MonoBehaviour
         // Spawn the load they have selected below the crane
         LoadDetails details = GetLoad(currentSelectedOption);
         if (details == null) yield break;
-        if (loadSpawnPos != null)
+        SpawnLoad();
+        if (details.loadPrefab == null) yield break;
+        foreach(var grab in allGears)
         {
-            Instantiate(details.loadPrefab, loadSpawnPos);
+            var settings = grab.GetComponent<GearSettings>();
+            settings.HighlightUnhighlight(false);
+            if (settings == null || settings.gearType != GearType.Shackle) continue;
+            if (!gearsToCheck.Contains(grab.name)) continue;
+            AttachToSocket(grab);
+            break;
         }
-        else
-        {
-            Debug.LogWarning("Load spawn position (loadSpawnPos) is not assigned.", this);
-        }
-
         yield return new WaitForSeconds(1f);
 
         if (disables != null && disables.Count != 0)
@@ -199,9 +225,6 @@ public class LoadSelector : MonoBehaviour
             }
         }
         HideUnusedGears();
-        foreach(var gear in placedGears){
-            gear.GetComponent<GearSettings>().SwapAttachmentPoint();
-        }
 
         // Provide a navigation arrow to help players recognise where they need to go next
         if (navigation != null)
@@ -221,75 +244,50 @@ public class LoadSelector : MonoBehaviour
             }
         UI.Instance.UpdateFeedbackText("Section complete. Please proceed to crane operations.");
         }
-
-        // Reset each required gears to allow them to interact with it and use it in the next station
-        foreach (XRGrabInteractable grab in placedGears)
-        {
-            grab.interactionLayers &= ~InteractionLayerMask.GetMask("LockedGear");
-            grab.interactionLayers |= InteractionLayerMask.GetMask("Gear");
-        }
-    }
-
-    /// <summary>
-    /// Checks the gear the player is trying to add against the correct gears.
-    /// If the gear is correct, add it a socket and lock its interaction.
-    /// In another function, it also prevents the player from reseleecting the load if a gear is already correct and is placed in a socket.
-    /// </summary>
-    /// <param name="gearName"></param>
-    /// <param name="gearInterctable"></param>
-    public void AddGear(string gearName, XRGrabInteractable gearInteractable)
-    {
-        if (string.IsNullOrEmpty(currentSelectedOption))
-        {
-            // Prevent feedback spam
-            if (rejectedGear == gearInteractable) return;
-            UI.Instance.UpdateFeedbackText("Select a load first.");
-            rejectedGear = gearInteractable;
-            return;
-        }
-        if (!gearsToCheck.Contains(gearName))
-        {
-            // Prevent feedback spam
-            if (rejectedGear == gearInteractable) return;
-            rejectedGear = gearInteractable;
-            Events.Instance.ItemWrong();
-            return;
-        }
-        if (placedGears.Contains(gearInteractable)) return; // Check if the same item is already placed. If it is, exit the check
-
-        var item = gearInteractable.GetComponent<GearSettings>();
-        LoadDetails details = GetLoad(currentSelectedOption);
-
-        // find a free socket
-        foreach (XRSocketInteractor socket in gearSockets)
-        {
-            if (socket.hasSelection) continue;
-
-            if (gearInteractable.isSelected) return;
-            socket.socketActive = true;
-            socket.interactionManager.SelectEnter((IXRSelectInteractor)socket, (IXRSelectInteractable)gearInteractable);
-
-            placedGears.Add(gearInteractable);
-            gearInteractable.interactionLayers &= ~InteractionLayerMask.GetMask("Gear");
-            gearInteractable.interactionLayers |= InteractionLayerMask.GetMask("LockedGear");
-
-            if (item != null && item.gearType == GearType.Shackle)
-                loadHookSettings.shackle = gearInteractable;
-            numberOfGearsFound++;
-            Events.Instance.ItemCorrect();
-            if (waitingCoroutine != null) return;
-
-            // Check if the player had placed all the gears
-            if (gearsToCheck.Count > 0 && gearsToCheck.Count == numberOfGearsFound)
-                waitingCoroutine = StartCoroutine(WaitBeforeMoving());
-            break;
-        }
     }
 
     void HideUnusedGears()
     {
         foreach (var gear in allGears)
-            if (gear != null && !placedGears.Contains(gear))
+            if (gear != null && !gearsToCheck.Contains(gear.name))
                 gear.gameObject.SetActive(false);
+    }
+
+    void SpawnLoad()
+    {
+        LoadDetails details = GetLoad(currentSelectedOption);
+        if (details == null || details.loadPrefab == null)
+        {
+            Debug.LogError("Load or prefab missing");
+            return;
+        }
+        if (loadSpawnPos == null)
+        {
+            Debug.LogWarning("loadSpawnPos not assigned.", this);
+            return;
+        }
+        if (currentSpawnedLoad != null)
+            Destroy(currentSpawnedLoad.gameObject);
+        currentSpawnedLoad = Instantiate(details.loadPrefab, loadSpawnPos);
+    }
+
+    public void ConfirmOption()
+    {
+        if (waitingCoroutine != null) return;
+        waitingCoroutine = StartCoroutine(WaitBeforeMoving());
+    }
+
+    void AttachToSocket(XRGrabInteractable gear)
+    {
+        if (shackleSocket.hasSelection) return;
+        shackleSocket.socketActive = true;
+        if (gear.isSelected)                                   // a hand is holding it
+            shackleSocket.interactionManager.SelectExit(gear.firstInteractorSelecting, gear);
+        shackleSocket.interactionManager.SelectEnter(
+            (IXRSelectInteractor)shackleSocket, (IXRSelectInteractable)gear);
+
+        gear.interactionLayers &= ~InteractionLayerMask.GetMask("Gear");
+        gear.interactionLayers |= InteractionLayerMask.GetMask("LockedGear");
+        loadHookSettings.shackle = gear;
     }
 }

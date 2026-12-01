@@ -13,7 +13,7 @@ public static Events Instance { get; private set; }
     // Crane Movement Events
     public event Action onMoveEast;
     public event Action onMoveWest;
-    public event Action onMoveFront;
+    public event Action onMoveNorth;
     public event Action onMoveSouth;
     public event Action onStopMovement;
     public event Action onHoistUp;
@@ -52,7 +52,7 @@ public static Events Instance { get; private set; }
 
     public void MoveNorth()
     {
-        onMoveFront?.Invoke();
+        onMoveNorth?.Invoke();
     }
 
     public void MoveSouth()

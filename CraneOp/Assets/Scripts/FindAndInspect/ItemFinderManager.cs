@@ -13,7 +13,6 @@ public class ItemFinderManager : MonoBehaviour
 {
     [Header("Game State")]
     [SerializeField] bool hasStartedFinding = false;
-    [SerializeField] bool isFindingDefects = false; // Flag to indicate if the player is currently finding defects
 
     [Header("Singleton")]
     public static ItemFinderManager Instance { get; private set; }
@@ -23,7 +22,8 @@ public class ItemFinderManager : MonoBehaviour
     public GameObject[] itemsToFind;
     public int currentItemIndex = 0;
     public Button findButton;
-    public Image itemInspectionImage;
+    public Canvas itemInspectionCanvas;
+    public GameObject[] inspectionPages;
     public TextMeshProUGUI itemNameText;
     public TextMeshProUGUI itemDescText;
     public TextMeshProUGUI header2Text;
@@ -40,10 +40,13 @@ public class ItemFinderManager : MonoBehaviour
         public Sprite[] images;
         public List<string> possibleDefects;
         public string currentDefect;
+        public Sprite defectImage;
         public List<Collider> itemTriggerColliders;
         public Transform arrowLoc;
         public Transform arrowLoc2;
     }
+    [SerializeField] List<GameObject> questionEnablers;
+    [SerializeField] List<GameObject> questionDisablers;
 
     [Header("Arrow Settings")]
     [SerializeField] float arrowLength;
@@ -54,10 +57,12 @@ public class ItemFinderManager : MonoBehaviour
 
     [Header("Defect Settings")]
     public Button[] defectButtons; // Array of buttons to be updated with possible defects for the current item
+    [SerializeField] Image defectImage;
 
     [Header("Player Settings")]
     [SerializeField] GameObject player;
     [SerializeField] LineRenderer lineRenderer;
+    [SerializeField] float canvasOffset;
 
     void Awake()
     {
@@ -108,7 +113,7 @@ public class ItemFinderManager : MonoBehaviour
     {
         if (hasStartedFinding)
         {
-            if ((currentItemIndex < itemsToFind.Length) && !itemInspectionImage.gameObject.activeSelf)
+            if ((currentItemIndex < itemsToFind.Length) && !itemInspectionCanvas.gameObject.activeSelf)
             {
                 var item = itemsToFind[currentItemIndex];
                 // Draw a line from the player to the current item to find
@@ -134,10 +139,6 @@ public class ItemFinderManager : MonoBehaviour
             hasStartedFinding = true;
         itemsToFind[currentItemIndex].GetComponent<ItemFinder>().enabled = true;
 
-        // Load the defects for the current item if the player is finding defects
-        if (isFindingDefects)
-            LoadDefects();
-
         LoadImages();
 
         itemsToFind[currentItemIndex].GetComponent<ItemFinder>().LoadItem();
@@ -154,7 +155,7 @@ public class ItemFinderManager : MonoBehaviour
         currentItemIndex++;
         if (currentItemIndex >= itemsToFind.Length)
         {
-            UI.Instance.UpdateFeedbackText(isFindingDefects? "All defects identified!":"All items found!");
+            UI.Instance.UpdateFeedbackText("All items completed");
             SFXHandler.Instance.Play(SFXHandler.Instance.completed);
             StartCoroutine(DelayToNextModule(3f));
             return;
@@ -212,18 +213,7 @@ public class ItemFinderManager : MonoBehaviour
                 images[i].gameObject.SetActive(false);
         }
         
-        if (!isFindingDefects)
-        {
-            if (header2Text == null)
-                Debug.LogWarning("Header2 text is not set in the ItemFinderManager.");
-            else
-            {
-                if (currentItem.category == ItemFinderManager.ComponentItem.Categories.Defect)
-                    header2Text.text = "Possible Defects";
-                else if (currentItem.category == ItemFinderManager.ComponentItem.Categories.Information)
-                    header2Text.text = "Component Information";
-            }
-        }
+        LoadQuestions();
     }
     /// <summary>
     /// Loads the defects for the current item into the defect buttons in the UI
@@ -287,10 +277,46 @@ public class ItemFinderManager : MonoBehaviour
         if (isCorrect)
         {
             Events.Instance.ItemCorrect();
-            itemInspectionImage.gameObject.SetActive(false);
+            inspectionPages[2].SetActive(false);
+            inspectionPages[0].SetActive(true);
+            itemInspectionCanvas.gameObject.SetActive(false);
             OnItemFound();
         }
         else
             Events.Instance.ItemWrong();
+    }
+
+    /// <summary>
+    /// Enable/Disable the questions page based on category
+    /// </summary>
+    void LoadQuestions()
+    {
+        var currentItem = itemsToFind[currentItemIndex].GetComponent<ItemFinder>().data;
+        if (currentItem.category == ItemFinderManager.ComponentItem.Categories.Defect)
+        {
+            LoadDefects();
+            foreach (GameObject obj in questionEnablers)
+                obj.SetActive(true);
+            foreach (GameObject obj in questionDisablers)
+                obj.SetActive(false);
+            header2Text.text = "Possible Defects";
+            defectImage.sprite = currentItem.defectImage;
+            defectImage.preserveAspect = true;
+        }
+        else if (currentItem.category == ItemFinderManager.ComponentItem.Categories.Information)
+        {
+            foreach (GameObject obj in questionEnablers)
+                obj.SetActive(false);
+            foreach (GameObject obj in questionDisablers)
+                obj.SetActive(true);
+            header2Text.text = "Component Information";
+        }
+    }
+
+    public void SpawnCanvas()
+    {
+        Vector3 canvasPos = player.transform.position;
+        canvasPos += new Vector3(0, 0, canvasOffset);
+        itemInspectionCanvas.transform.position = canvasPos;
     }
 }

@@ -36,6 +36,7 @@ public class CraneLoad : MonoBehaviour
     [SerializeField] Material[][] loadMaterials;
     [SerializeField] Material showingCenterMaterial;
     bool isShowing;
+    bool previousOperationStarted;
 
     public Rigidbody Body { get; private set; }
     public Transform LiftingPoint => liftingPoint != null ? liftingPoint : transform;
@@ -52,6 +53,7 @@ public class CraneLoad : MonoBehaviour
 
     [Header("Script References")]
     [SerializeField] LoadHookSettings loadHookSettings;
+    [SerializeField] CraneSequence craneSequence;
 
     void Awake()
     {
@@ -62,8 +64,9 @@ public class CraneLoad : MonoBehaviour
 
     void OnEnable()
     {
-        Events.Instance.onLoadLoaded += OnLoadLoaded;
-        Events.Instance.onLoadUnloaded += OnLoadUnloaded;
+        /*Events.Instance.onLoadLoaded += OnLoadLoaded;
+        Events.Instance.onLoadUnloaded += OnLoadUnloaded;*/
+        if (craneSequence == null) craneSequence = FindAnyObjectByType<CraneSequence>();
     }
 
     void Start()
@@ -92,10 +95,18 @@ public class CraneLoad : MonoBehaviour
             else
                 Debug.LogWarning("Renderer at index " + i + " is not assigned in the inspector.");
         }
+
+        previousOperationStarted = craneSequence.hasOperationStarted;
     }
 
     void LateUpdate()
     {
+        // Only call LoadUnloadToggles when hasOperationStarted changes
+        if (craneSequence.hasOperationStarted != previousOperationStarted)
+        {
+            LoadUnloadToggles(craneSequence.hasOperationStarted);
+            previousOperationStarted = craneSequence.hasOperationStarted;
+        }
         if (loadHookSettings.load == this.gameObject)
         {
             if (SignalmanManager.Instance.currentSignalIndex < SignalmanManager.Instance.targets.Length)
@@ -201,6 +212,9 @@ public class CraneLoad : MonoBehaviour
     void LoadUnloadToggles(bool isLoading)
     {
         loadInfoCanvas.gameObject.SetActive(!isLoading);
+        loadInfoImage.gameObject.SetActive(!isLoading);
+        if (isLoading && isShowing)
+            isShowing = false;
         for (int i = 0; i < loadRenderers.Length; i++)
         {
             if (loadRenderers[i] == null || loadMaterials[i] == null) continue;
@@ -211,7 +225,4 @@ public class CraneLoad : MonoBehaviour
         if (lineRenderer != null && lineRenderer.enabled != isLoading)
             lineRenderer.enabled = isLoading;
     }
-
-    void OnLoadLoaded() => LoadUnloadToggles(true);
-    void OnLoadUnloaded() => LoadUnloadToggles(false);
 }

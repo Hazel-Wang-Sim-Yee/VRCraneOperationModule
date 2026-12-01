@@ -79,7 +79,7 @@ public class ItemFinder : MonoBehaviour
     {
         if (other.CompareTag("Player"))
             // Check if the inspection panel is open, if it is, do not show the find button
-            if (!ItemFinderManager.Instance.itemInspectionImage.gameObject.activeSelf)
+            if (!ItemFinderManager.Instance.itemInspectionCanvas.gameObject.activeSelf)
                 ItemFinderManager.Instance.findButton.gameObject.SetActive(true);
     }
 
@@ -91,7 +91,7 @@ public class ItemFinder : MonoBehaviour
     {
         if (other.CompareTag("Player"))
             // Check if the inspection panel is open, if it is, do not show the find button
-            if (!ItemFinderManager.Instance.itemInspectionImage.gameObject.activeSelf)
+            if (!ItemFinderManager.Instance.itemInspectionCanvas.gameObject.activeSelf)
                 ItemFinderManager.Instance.findButton.gameObject.SetActive(true);
     }
 

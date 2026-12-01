@@ -8,6 +8,7 @@ using UnityEngine.SceneManagement;
 using System.Collections;
 using UnityEngine.UI;
 using TMPro;
+using Unity.XR.CoreUtils; // Required for XROrigin
 
 public class SceneHandler : MonoBehaviour
 {
@@ -16,8 +17,10 @@ public class SceneHandler : MonoBehaviour
 
     [Header("Module Selection Buttons")]
     [SerializeField] TextMeshProUGUI[] moduleButtonTexts; // Array to hold the TextMeshProUGUI components of the module selection buttons
+
     void Start()
     {
+        MovePlayerToTarget(); // Spawn the player at the spawn point
         StopAllCoroutines(); // Stop any existing coroutines to prevent conflicts
 
         if (UI.Instance.loadingText != null)
@@ -121,5 +124,20 @@ public class SceneHandler : MonoBehaviour
             Debug.LogWarning("Loading animator is not assigned in the inspector.");
             loadingCoroutine = null;
         }
+    }
+
+    public XROrigin xrOrigin;
+    public Transform targetSpawnPoint;
+
+    /// <summary>
+    /// Move the player to a specific location
+    /// </summary>
+    public void MovePlayerToTarget()
+    {
+        // 1. Match the player's forward facing direction (Y-axis only)
+        xrOrigin.MatchOriginUpCameraForward(targetSpawnPoint.up, targetSpawnPoint.forward);
+
+        // 2. Move the rig so the camera lands directly on the target position
+        xrOrigin.MoveCameraToWorldLocation(targetSpawnPoint.position);
     }
 }

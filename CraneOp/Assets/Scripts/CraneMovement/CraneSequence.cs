@@ -4,6 +4,7 @@
 */
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 using System.Collections.Generic;
 using System.Collections;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
@@ -13,7 +14,12 @@ using UnityEngine.Rendering;
 
 public class CraneSequence : MonoBehaviour
 {
-    [SerializeField] Volume dangerZone;
+    [SerializeField] GameObject dangerZone;
+    string employeeId;
+    string employeeName;
+    [SerializeField] TMP_InputField employeeIdInput;
+    [SerializeField] TMP_InputField employeeNameInput;
+    public bool isPracticeMode;
 
     [Header("Controller Buttons (automatically assigned if not set)")]
     public List<Button> buttons = new List<Button>(); // Array of buttons to be activated/deactivated
@@ -32,6 +38,7 @@ public class CraneSequence : MonoBehaviour
     public bool hasOperationCompleted = false; // Flag to indicate if the crane operation has completed
     XRGrabInteractable loadInteractable; // Reference to the XRGrabInteractable component of the load
     public XRSocketInteractor shackleSocket;
+    [SerializeField] List<GameObject> startLoadSelection;
 
     [Header("Script References")]
     [SerializeField] LoadHookSettings loadHookSettings; // Reference to the LoadHookSettings script to manage the load's state
@@ -59,10 +66,9 @@ public class CraneSequence : MonoBehaviour
         foreach (Button button in buttons)
             button.interactable = false; // Disable all buttons at the start of the sequence
 
-        dangerZone.weight = 0; // Disable the danger zone at the start of the sequence
+        dangerZone.SetActive(false); // Disable the danger zone at the start of the sequence
         // Subscribe to the load loaded and sequence complete events to manage the load's interactable state
-        Events.Instance.onLoadLoaded += () => {loadInteractable = loadHookSettings.load.GetComponent<XRGrabInteractable>(); SignalmanManager.Instance.currentSignalIndex = 0; dangerZone.weight = 1;};
-        Events.Instance.onLoadUnloaded += () => {dangerZone.weight = 0;};
+        Events.Instance.onLoadLoaded += () => {loadInteractable = loadHookSettings.load.GetComponent<XRGrabInteractable>(); SignalmanManager.Instance.currentSignalIndex = 0;};
         Events.Instance.onSequenceComplete += CompleteOperation;
     }
 
@@ -77,6 +83,7 @@ public class CraneSequence : MonoBehaviour
         else
             ActivateHoistButtons(false); // Disable hoisting buttons if the crane is not at the first or last target area
 
+        if (isPracticeMode) return;
         UI.Instance.UpdateScoreText("AccuracyText", (int)travelAccuracy, "Accuracy");
     }
 
@@ -121,11 +128,16 @@ public class CraneSequence : MonoBehaviour
     {
         SFXHandler.Instance.Play(SFXHandler.Instance.completed);
         hasOperationCompleted = true;
-        loadInteractable.interactionLayers = InteractionLayerMask.GetMask("Load");
+        if (loadInteractable != null)
+            loadInteractable.interactionLayers = InteractionLayerMask.GetMask("Load");
         UI.Instance.finalScoreCanvas.gameObject.SetActive(true);
+
+        if (isPracticeMode) return;
         UI.Instance.UpdateScoreText("CollisionStat", FindAnyObjectByType<CollisionManager>().totalCollisions, "Total Collisions");
         UI.Instance.UpdateScoreText("WrongSignalStat", SignalmanManager.Instance.incorrectSignals, "Wrong Signals");
         UI.Instance.UpdateScoreText("AccuracyStat", (int)travelAccuracy, "Accuracy");
+
+        CSVWriter.Instance.AddEntry(employeeId, $"\"{employeeName}\"", SignalmanManager.Instance.timeElapsed, FindAnyObjectByType<CollisionManager>().totalCollisions, SignalmanManager.Instance.incorrectSignals, travelAccuracy);
     }
 
 
@@ -139,6 +151,7 @@ public class CraneSequence : MonoBehaviour
         if (startButtonPressed)
         {
             hasOperationStarted = true; // Set the operation state to started when the start button is pressed
+            dangerZone.SetActive(true);
             if (!isHookReady)
                 ActivateHoistButtons(true); // Enable hoisting buttons if the hook is not ready
         } else
@@ -147,6 +160,7 @@ public class CraneSequence : MonoBehaviour
             hasOperationStarted = false; // Reset the operation state if the start button is not pressed
             Events.Instance.StopMovement();
             isCraneMoving = false;
+            dangerZone.SetActive(false);
         }
 
         UI.Instance.UpdateFeedbackText(startButtonPressed ? "Operation Started!" : "Operation Stopped!");
@@ -174,5 +188,19 @@ public class CraneSequence : MonoBehaviour
         totalError += error;
         float average = totalError / (target - 1);
         travelAccuracy = Mathf.Clamp01(1f - average / maxDistance) * 100f;
+    }
+
+    public void SetNewEmployee()
+    {
+        employeeId = employeeIdInput.text.Trim();
+        employeeName = employeeNameInput.text.Trim();
+        if (string.IsNullOrEmpty(employeeId) || string.IsNullOrWhiteSpace(employeeId) || string.IsNullOrEmpty(employeeName) || string.IsNullOrWhiteSpace(employeeName))
+        {
+            UI.Instance.UpdateFeedbackText("Please fill in all the fields.");
+            return;
+        }
+        foreach(GameObject obj in startLoadSelection)
+            obj.SetActive(true);
+        GameObject.Find("EmployeeEntryCanvas").SetActive(false);
     }
 }

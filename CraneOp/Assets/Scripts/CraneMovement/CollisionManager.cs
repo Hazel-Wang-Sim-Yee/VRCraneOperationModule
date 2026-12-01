@@ -7,6 +7,7 @@ using System.Collections;
 
 public class CollisionManager : MonoBehaviour
 {
+    [SerializeField] GameObject obstacles;
     [Header("Collision Settings")]
     public int totalCollisions;
     public GameObject[] collisionObjects;
@@ -41,13 +42,14 @@ public class CollisionManager : MonoBehaviour
 
         EnableCollisionDetection(false); // Disable collision detection at the start of the game
 
-        Events.Instance.onLoadLoaded += () => {EnableCollisionDetection(true);};
-        Events.Instance.onLoadUnloaded += () => {EnableCollisionDetection(false);};
+        Events.Instance.onLoadLoaded += () => {EnableCollisionDetection(true); obstacles.SetActive(true);};
+        Events.Instance.onLoadUnloaded += () => {EnableCollisionDetection(false); obstacles.SetActive(false);};
     }
 
     void FixedUpdate()
     {
         if (!craneSequence.hasOperationStarted) return;
+        if (craneSequence.isPracticeMode) return;
         CalculateTotalCollisions();
     }
     
