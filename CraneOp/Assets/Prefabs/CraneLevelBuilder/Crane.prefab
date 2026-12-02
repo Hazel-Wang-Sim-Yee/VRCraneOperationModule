@@ -365,12 +365,11 @@ MonoBehaviour:
   load: {fileID: 0}
   shackle: {fileID: 0}
   craneRoot: {fileID: 1720667199908682238}
-  ratedCapacityKg: 50
-  hookInfoText: {fileID: 5633401323439795069}
   lockRotation: 1
   maxMassRatio: 1
   solverIterations: 40
   collisionRestoreDelay: 0.75
+  loadRb: {fileID: 0}
 --- !u!1 &573201021435610945
 GameObject:
   m_ObjectHideFlags: 0
@@ -2670,6 +2669,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CraneObjectMove
   isMoving: 0
   moveSpeed: 0.5
+  lastCraneVelocity: {x: 0, y: 0, z: 0}
+  loadRB: {fileID: 0}
+  swingStrength: 0.2
+  loadHookSettings: {fileID: 0}
 --- !u!54 &6863332052229989977
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -5285,6 +5288,7 @@ MonoBehaviour:
   collisions: 0
   craneSequence: {fileID: 0}
   loadSelector: {fileID: 0}
+  pivot: {fileID: 0}
   insideColor: {fileID: 0}
   outsideColor: {fileID: 0}
 --- !u!1 &7330685928995927083

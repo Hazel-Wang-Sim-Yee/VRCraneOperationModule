@@ -112,7 +112,10 @@ public class CraneLoad : MonoBehaviour
             if (SignalmanManager.Instance.currentSignalIndex < SignalmanManager.Instance.targets.Length)
             {
                 if (drawLine && lineRenderer != null)
-                    DrawLineToTarget(SignalmanManager.Instance.targets[SignalmanManager.Instance.currentSignalIndex].transform.position);
+                    if (craneSequence.isPracticeMode)
+                        DrawLineToTarget(SignalmanManager.Instance.practiceTargets[SignalmanManager.Instance.currentSignalIndex].transform.position);
+                    else
+                        DrawLineToTarget(SignalmanManager.Instance.targets[SignalmanManager.Instance.currentSignalIndex].transform.position);
                 else if (!drawLine && lineRenderer != null)
                     lineRenderer.positionCount = 0; // Clear the line when not drawing
             } else 

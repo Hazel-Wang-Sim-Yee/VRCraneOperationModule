@@ -116,7 +116,7 @@ public class CraneHoistMove : MonoBehaviour
             // If crane reached last target area, do not display feedback text for hoist up or down.
             if (SignalmanManager.Instance.currentSignalIndex < SignalmanManager.Instance.targets.Length -1)
             {
-                UI.Instance.UpdateFeedbackText(isHoistUp ? "Hoist is at its minimum length." : "Hoist is at its maximum height.");
+                UI.Instance.UpdateFeedbackText(isHoistUp ? "Hoist is at its minimum length." : "Hoist is at its maximum length.");
             }
             StopMovement();
         }

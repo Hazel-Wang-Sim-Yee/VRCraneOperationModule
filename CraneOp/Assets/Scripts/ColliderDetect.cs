@@ -13,7 +13,7 @@ public class ColliderDetect : MonoBehaviour
     public int collisions = 0;
     bool ableToCollide = true;
     Coroutine collisionCoroutine; // Store the coroutine to prevent multiple coroutines from running simultaneously
-    float collisionCooldown = 1f;
+    float collisionCooldown = 2f;
 
     [Header("Script References")]
     [SerializeField] private CraneSequence craneSequence;
@@ -23,7 +23,6 @@ public class ColliderDetect : MonoBehaviour
     [Header("Colour Settings")]
     [SerializeField] private Material insideColor;
     [SerializeField] private Material outsideColor;
-
     private MeshRenderer meshRenderer;
 
     void Awake()
@@ -90,6 +89,15 @@ public class ColliderDetect : MonoBehaviour
         // CRANE MOVEMENT
         if (other.CompareTag("Load") && CompareTag("CraneDestination"))
         {
+            // Check if the load has reached default position and if the crane is toggling between practice and operation mode
+            if (name == "ResetCheck" && craneSequence.isTogglingMode)
+            {
+                craneSequence.isTogglingMode = false;
+                craneSequence.ResetStats();
+                Events.Instance.StopMovement();
+                craneSequence.startButton.interactable = true;
+                craneSequence.stopButton.interactable = true;
+            }
             if (craneSequence.hasOperationStarted)
                 // Indicate that the load is in position and change the color of the crane destination to green.
                 meshRenderer.material = insideColor;
@@ -153,6 +161,8 @@ public class ColliderDetect : MonoBehaviour
         }*/
         if (other.CompareTag("Load") && CompareTag("CraneDestination"))
         {
+            if (name == "ResetCheck")
+                return; // Skip if the load is in the reset position
             meshRenderer.material = insideColor; // Change the color of the crane destination to green when the load is in position
             if (craneSequence.isCraneMoving == false)
             {

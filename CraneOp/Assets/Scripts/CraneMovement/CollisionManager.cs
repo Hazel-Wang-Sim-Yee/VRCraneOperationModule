@@ -48,8 +48,18 @@ public class CollisionManager : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (craneSequence.isPracticeMode)
+        {
+            foreach (GameObject obj in collisionObjects)
+                obj.SetActive(false); // Disable collision objects in practice mode
+            return;
+        }
+        foreach (GameObject obj in collisionObjects)
+        {
+            if (obj.activeSelf) continue; // Skip if the object is already active
+            obj.SetActive(true); // Enable the collision object if it is not active
+        }
         if (!craneSequence.hasOperationStarted) return;
-        if (craneSequence.isPracticeMode) return;
         CalculateTotalCollisions();
     }
     
@@ -117,6 +127,12 @@ public class CollisionManager : MonoBehaviour
         }
     }
     
+    /// <summary>
+    /// Restarts the current scene after a specified delay.
+    /// This is used when the collision limit is reached to give the player feedback and reset the game state.
+    /// </summary>
+    /// <param name="delay"></param>
+    /// <returns></returns>
     IEnumerator RestartSceneAfterDelay(float delay)
     {
         yield return new WaitForSeconds(delay);

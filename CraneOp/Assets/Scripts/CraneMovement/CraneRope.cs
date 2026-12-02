@@ -23,7 +23,7 @@ public class CraneRope : MonoBehaviour
     [Header("Length")]
     [Tooltip("Use the distance between anchor and hook at start as the rope length (recommended).")]
     [SerializeField] bool keepCurrentLength = true;
-    [SerializeField] float ropeLength = 5f;
+    public float ropeLength = 5f;
 
     [Header("Look")]
     [SerializeField] int segments = 12;
@@ -72,7 +72,7 @@ public class CraneRope : MonoBehaviour
         ApplyLength();
     }
 
-    void ApplyLength()
+    public void ApplyLength()
     {
         var limit = joint.linearLimit;
         limit.limit = ropeLength;

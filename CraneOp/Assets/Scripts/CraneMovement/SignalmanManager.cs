@@ -30,6 +30,9 @@ public class SignalmanManager : MonoBehaviour
     public int incorrectSignals = 0;
     public int currentSignalIndex;
     public GameObject[] targets;
+    public GameObject[] practiceTargets;
+    public GameObject navUI;
+    public GameObject practiceNavUI;
     string pendingSignal;
     float pendingSignalTimer;
     float signalStayTime = 0.2f; // Time in seconds to wait before updating the signalman signal
@@ -79,10 +82,6 @@ public class SignalmanManager : MonoBehaviour
             target.SetActive(false);
         }
 
-        if (craneSequence.isPracticeMode){
-            ShowTarget(true);
-            return;
-        }
         // Initialize the incorrect signals count in the UI
         UI.Instance.UpdateScoreText("IncorrectSignalsText", incorrectSignals, "Incorrect Signals");
         craneOpsUis.SetActive(false);
@@ -93,8 +92,14 @@ public class SignalmanManager : MonoBehaviour
     void LateUpdate()
     {
         if (craneSequence.hasOperationCompleted) return;
-        if (craneSequence.isPracticeMode) return;
+        if (craneSequence.isPracticeMode || craneSequence.isTogglingMode)
+        {
+            craneOpsUis.SetActive(false);
+            return;
+        }
         if (!craneSequence.hasOperationStarted) return;
+        if (craneOpsUis.activeSelf == false)
+            craneOpsUis.SetActive(true);
         FindSignalDirection();
         targets[currentSignalIndex].SetActive(true); // Ensure the current target area is active
         if (craneSequence.hasOperationCompleted) return; // Stop updating the time and incorrect signals if the operation is complete
@@ -109,29 +114,32 @@ public class SignalmanManager : MonoBehaviour
     public void NextArea()
     {
         currentSignalIndex++;
-        if (currentSignalIndex >= targets.Length)
+        var currentTargets = craneSequence.isPracticeMode ? practiceTargets : targets;
+        if (currentSignalIndex >= currentTargets.Length)
         {
-            UI.Instance.UpdateFeedbackText("All target areas completed!");
-            Events.Instance.SequenceComplete();
+            UI.Instance.UpdateFeedbackText(craneSequence.isPracticeMode ? "Practice mode completed!" : "All target areas completed!");
+            if (!craneSequence.isPracticeMode)
+            {
+                Events.Instance.SequenceComplete();
 
-            // Unsubscribe from events as the sequence is complete
-            Events.Instance.onLoadLoaded -= OnLoadLoaded;
-            Events.Instance.onLoadUnloaded -= OnLoadUnloaded;
+                // Unsubscribe from events as the sequence is complete
+                Events.Instance.onLoadLoaded -= OnLoadLoaded;
+                Events.Instance.onLoadUnloaded -= OnLoadUnloaded;
+            }
 
-            targets[currentSignalIndex - 1].SetActive(false); // Hide the last target area
-            
+            currentTargets[currentSignalIndex - 1].SetActive(false); // Hide the last target area
+                
             signalmanSignal.text = "Completed";
             currentSignal = "Completed";
             signalImage.sprite = signalSprites[currentSignal];
 
             return;
         }
-        foreach (GameObject target in targets)
-        {
+        foreach (GameObject target in currentTargets)
             target.SetActive(false);
-        }
-        targets[currentSignalIndex].GetComponent<Collider>().enabled = true; // Enable the collider for the current target area
-        targets[currentSignalIndex].SetActive(true);
+
+        currentTargets[currentSignalIndex].GetComponent<Collider>().enabled = true; // Enable the collider for the current target area
+        currentTargets[currentSignalIndex].SetActive(true);
     }
 
     /// <summary>
@@ -209,20 +217,25 @@ public class SignalmanManager : MonoBehaviour
     /// Shows or hides the current target area based on whether the load is attached and the current signal index.
     /// </summary>
     /// <param name="show"></param>
-    void ShowTarget(bool show)
+    public void ShowTarget(bool show)
     {
+        var currentTargets = craneSequence.isPracticeMode ? practiceTargets : targets;
+        var currentNavUI = craneSequence.isPracticeMode ? practiceNavUI : navUI;
+        practiceNavUI.SetActive(false);
+        navUI.SetActive(false);
+        currentNavUI.SetActive(true);
         // Hide all target areas initially
-        foreach (GameObject target in targets)
+        foreach (GameObject target in currentTargets)
         {
             target.SetActive(false);
             target.GetComponent<Collider>().enabled = false;
         }
 
         // Show the current target area if the load is attached and the current signal index is valid
-        if (currentSignalIndex < targets.Length)
+        if (currentSignalIndex < currentTargets.Length)
         {
-            targets[currentSignalIndex].GetComponent<Collider>().enabled = show;
-            targets[currentSignalIndex].SetActive(show);
+            currentTargets[currentSignalIndex].GetComponent<Collider>().enabled = show;
+            currentTargets[currentSignalIndex].SetActive(show);
         }
     }
 

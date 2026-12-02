@@ -19,10 +19,18 @@ public class CraneSequence : MonoBehaviour
     string employeeName;
     [SerializeField] TMP_InputField employeeIdInput;
     [SerializeField] TMP_InputField employeeNameInput;
+
+    [Header("Practice Mode Settings")]
+    [SerializeField] Button practiceModeButton;
     public bool isPracticeMode;
+    [SerializeField] GameObject practiceLineRenderer;
+    [SerializeField] GameObject operationLineRenderer;
+    public bool isTogglingMode;
 
     [Header("Controller Buttons (automatically assigned if not set)")]
     public List<Button> buttons = new List<Button>(); // Array of buttons to be activated/deactivated
+    public Button startButton;
+    public Button stopButton;
 
     [Header("Target Tracking")]
     public bool isCraneMoving = false; // Flag to indicate if the crane is moving
@@ -62,6 +70,8 @@ public class CraneSequence : MonoBehaviour
             buttons.Add(GameObject.Find("Up").GetComponent<Button>());
             buttons.Add(GameObject.Find("Down").GetComponent<Button>());
         }
+        if (startButton == null) startButton = GameObject.Find("Start").GetComponent<Button>();
+        if (stopButton == null) stopButton = GameObject.Find("Stop").GetComponent<Button>();
 
         foreach (Button button in buttons)
             button.interactable = false; // Disable all buttons at the start of the sequence
@@ -76,12 +86,30 @@ public class CraneSequence : MonoBehaviour
     {
         // If the load is not attached or the start button has not been pressed, return early to prevent further processing
         if (!SignalmanManager.Instance.isLoadAttached) return;
+        practiceLineRenderer.SetActive(isPracticeMode);
+        operationLineRenderer.SetActive(!isPracticeMode);
         if (!startButtonPressed) return;
-
-        if (SignalmanManager.Instance.currentSignalIndex == 0 || SignalmanManager.Instance.currentSignalIndex == SignalmanManager.Instance.targets.Length - 1)
-            ActivateHoistButtons(true); // Enable hoisting buttons if the crane is at the last target area
+        if (isTogglingMode) return;
+        if (isPracticeMode)
+        {
+            if (SignalmanManager.Instance.currentSignalIndex < SignalmanManager.Instance.practiceTargets.Length)
+                if (SignalmanManager.Instance.currentSignalIndex == 0 || SignalmanManager.Instance.currentSignalIndex == SignalmanManager.Instance.practiceTargets.Length - 1)
+                    ActivateHoistButtons(true); // Enable hoisting buttons if the crane is at the last target area
+                else
+                    ActivateHoistButtons(false); // Disable hoisting buttons if the crane is not at the first or last target area
+        }
         else
-            ActivateHoistButtons(false); // Disable hoisting buttons if the crane is not at the first or last target area
+        {
+            if (SignalmanManager.Instance.currentSignalIndex < SignalmanManager.Instance.targets.Length)
+                if (SignalmanManager.Instance.currentSignalIndex == 0 || SignalmanManager.Instance.currentSignalIndex == SignalmanManager.Instance.targets.Length - 1)
+                    ActivateHoistButtons(true); // Enable hoisting buttons if the crane is at the last target area
+                else
+                    ActivateHoistButtons(false); // Disable hoisting buttons if the crane is not at the first or last target area
+            if (SignalmanManager.Instance.currentSignalIndex >= 1)
+            {
+                practiceModeButton.interactable = false; // Disable the practice mode button if the crane has moved at least once
+            }
+        }
 
         if (isPracticeMode) return;
         UI.Instance.UpdateScoreText("AccuracyText", (int)travelAccuracy, "Accuracy");
@@ -137,7 +165,7 @@ public class CraneSequence : MonoBehaviour
         UI.Instance.UpdateScoreText("WrongSignalStat", SignalmanManager.Instance.incorrectSignals, "Wrong Signals");
         UI.Instance.UpdateScoreText("AccuracyStat", (int)travelAccuracy, "Accuracy");
 
-        CSVWriter.Instance.AddEntry(employeeId, $"\"{employeeName}\"", SignalmanManager.Instance.timeElapsed, FindAnyObjectByType<CollisionManager>().totalCollisions, SignalmanManager.Instance.incorrectSignals, travelAccuracy);
+        CSVWriter.Instance.AddEntry(employeeId, employeeName, SignalmanManager.Instance.timeElapsed, FindAnyObjectByType<CollisionManager>().totalCollisions, SignalmanManager.Instance.incorrectSignals, travelAccuracy);
     }
 
 
@@ -190,6 +218,33 @@ public class CraneSequence : MonoBehaviour
         travelAccuracy = Mathf.Clamp01(1f - average / maxDistance) * 100f;
     }
 
+
+    /// <summary>
+    /// Toggles the practice mode on or off, resets the crane operation state, and enables/disables the appropriate target areas based on the mode.
+    /// </summary>
+    public void TogglePracticeMode()
+    {
+        isTogglingMode = true;
+        isPracticeMode = !isPracticeMode;
+        practiceModeButton.GetComponentInChildren<TextMeshProUGUI>().text = isPracticeMode ? "Practice Mode: ON" : "Practice Mode: OFF";
+        practiceModeButton.GetComponent<Image>().sprite = isPracticeMode ? UI.Instance.greenShortButton : UI.Instance.redShortButton;
+        ResetStats();
+        EnableAllButtons(false);
+        startButton.interactable = false;
+        stopButton.interactable = false;
+
+        // Reset the crane
+        StartCoroutine(ResetCraneAfterDelay(1.5f));
+        
+        foreach (GameObject obj in SignalmanManager.Instance.practiceTargets)
+            obj.SetActive(isPracticeMode);
+        foreach (GameObject obj in SignalmanManager.Instance.targets)
+            obj.SetActive(!isPracticeMode);
+    }
+
+    /// <summary>
+    /// Sets the input fields for employee ID and name to the provided values.
+    /// </summary>
     public void SetNewEmployee()
     {
         employeeId = employeeIdInput.text.Trim();
@@ -202,5 +257,41 @@ public class CraneSequence : MonoBehaviour
         foreach(GameObject obj in startLoadSelection)
             obj.SetActive(true);
         GameObject.Find("EmployeeEntryCanvas").SetActive(false);
+    }
+
+    /// <summary>
+    /// Resets the crane operation statistics, including target count, total error, travel accuracy, and operation state.
+    /// It also resets the signalman manager's current signal index, incorrect signals count, and time elapsed, and updates the UI to reflect the reset state.
+    /// </summary>
+    public void ResetStats()
+    {
+        target = 0;
+        totalError = 0f;
+        travelAccuracy = 100f;
+        hasOperationCompleted = false;
+        SignalmanManager.Instance.currentSignalIndex = 0;
+        SignalmanManager.Instance.incorrectSignals = 0;
+        SignalmanManager.Instance.timeElapsed = 0f;
+        travelAccuracy = 100f;
+        UI.Instance.UpdateScoreText("IncorrectSignalsText", 0, "Incorrect Signals");
+        UI.Instance.UpdateScoreText("AccuracyText", 100, "Accuracy");
+        UI.Instance.UpdateScoreText("TimeText", 0, "Time Elapsed");
+        SignalmanManager.Instance.ShowTarget(true);
+    }
+
+    /// <summary>
+    /// Coroutine to reset the crane's position after a specified delay.
+    /// It stops the crane's movement, waits for the delay, and then moves the crane back to its default position (East, North, Hoist Down).
+    /// This is used when toggling between practice and operation mode to ensure the crane is in the correct starting position for the new mode.
+    /// </summary>
+    /// <param name="delay"></param>
+    /// <returns></returns>
+    IEnumerator ResetCraneAfterDelay(float delay)
+    {
+        Events.Instance.StopMovement();
+        yield return new WaitForSeconds(delay);
+        Events.Instance.MoveEast();
+        Events.Instance.MoveNorth();
+        Events.Instance.HoistDown();
     }
 }

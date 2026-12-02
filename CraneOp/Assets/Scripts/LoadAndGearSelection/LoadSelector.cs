@@ -246,6 +246,9 @@ public class LoadSelector : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Hides all gears that are not required for the selected load.
+    /// </summary>
     void HideUnusedGears()
     {
         foreach (var gear in allGears)
@@ -253,6 +256,10 @@ public class LoadSelector : MonoBehaviour
                 gear.gameObject.SetActive(false);
     }
 
+    /// <summary>
+    /// Spawns the selected load at the designated spawn position.
+    /// If a load is already spawned, it will be destroyed before spawning the new one.
+    /// </summary>
     void SpawnLoad()
     {
         LoadDetails details = GetLoad(currentSelectedOption);
@@ -271,12 +278,21 @@ public class LoadSelector : MonoBehaviour
         currentSpawnedLoad = Instantiate(details.loadPrefab, loadSpawnPos);
     }
 
+    /// <summary>
+    /// Confirms the selected load and starts the coroutine to wait before moving on to the next stage.
+    /// This method ensures that the coroutine is not started multiple times if the player presses the confirm button repeatedly.
+    /// </summary>
     public void ConfirmOption()
     {
         if (waitingCoroutine != null) return;
         waitingCoroutine = StartCoroutine(WaitBeforeMoving());
     }
 
+    /// <summary>
+    /// Attaches the selected gear to the shackle socket, ensuring that it is properly selected and locked in place.
+    /// It also updates the interaction layers to prevent further manipulation of the gear.
+    /// </summary>
+    /// <param name="gear"></param>
     void AttachToSocket(XRGrabInteractable gear)
     {
         if (shackleSocket.hasSelection) return;
