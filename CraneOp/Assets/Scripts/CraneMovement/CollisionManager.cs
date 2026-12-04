@@ -54,6 +54,7 @@ public class CollisionManager : MonoBehaviour
                 obj.SetActive(false); // Disable collision objects in practice mode
             return;
         }
+        if (craneSequence.isTogglingMode) return;
         foreach (GameObject obj in collisionObjects)
         {
             if (obj.activeSelf) continue; // Skip if the object is already active

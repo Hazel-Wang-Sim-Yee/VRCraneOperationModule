@@ -47,7 +47,7 @@ public class ColliderDetect : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.CompareTag("Load"))
+        if (collision.gameObject.name == "Load")
             if (ableToCollide)
                 collisionCoroutine = StartCoroutine(ResetCollision());
     }
@@ -87,7 +87,7 @@ public class ColliderDetect : MonoBehaviour
     void OnTriggerEnter(Collider other)
     {
         // CRANE MOVEMENT
-        if (other.CompareTag("Load") && CompareTag("CraneDestination"))
+        if (other.name == "Load" && CompareTag("CraneDestination"))
         {
             // Check if the load has reached default position and if the crane is toggling between practice and operation mode
             if (name == "ResetCheck" && craneSequence.isTogglingMode)
@@ -98,20 +98,10 @@ public class ColliderDetect : MonoBehaviour
                 craneSequence.startButton.interactable = true;
                 craneSequence.stopButton.interactable = true;
             }
-            if (craneSequence.hasOperationStarted)
-                // Indicate that the load is in position and change the color of the crane destination to green.
-                meshRenderer.material = insideColor;
         }
         else if (other.CompareTag("Crane"))
         {
             Events.Instance.StopMovement();
-        } else if (other.CompareTag("Hook") && CompareTag("CraneDestination"))
-        {
-            if (!craneSequence.isHookReady)
-            {
-                meshRenderer.material = insideColor;
-                craneSequence.isHookReady = true;
-            }
         }
         /* For physics-based rope
         if (other.CompareTag("Rope") && gameObject.name == "RopeGone")
@@ -140,14 +130,9 @@ public class ColliderDetect : MonoBehaviour
             ropeRenderer.enabled = true;
             ropeChildRenderer.enabled = true;
         }*/
-        if (other.CompareTag("Load") && CompareTag("CraneDestination"))
+        if ((other.name == "LoadTop" || other.name == "LoadBottom") && CompareTag("CraneDestination"))
             // Indicate that the load is no longer in position and change the color of the crane destination to red.
             meshRenderer.material = outsideColor;
-        else if (other.CompareTag("Hook") && CompareTag("CraneDestination"))
-        {
-            meshRenderer.material = outsideColor;
-            craneSequence.isHookReady = false;
-        }
     }
 
     void OnTriggerStay(Collider other)
@@ -159,33 +144,43 @@ public class ColliderDetect : MonoBehaviour
             CraneHoistMove craneHoistMove = GameObject.Find("hoist").GetComponent<CraneHoistMove>();
             craneHoistMove.isHoistUp = true;
         }*/
-        if (other.CompareTag("Load") && CompareTag("CraneDestination"))
+        if (other.name == "Load" && CompareTag("CraneDestination"))
+        {
+            // Check if the load has reached default position and if the crane is toggling between practice and operation mode
+            if (name == "ResetCheck" && craneSequence.isTogglingMode)
+            {
+                craneSequence.isTogglingMode = false;
+                craneSequence.ResetStats();
+                Events.Instance.StopMovement();
+                craneSequence.startButton.interactable = true;
+                craneSequence.stopButton.interactable = true;
+            }
+        }
+        else if ((other.name == "LoadBottom" || other.name == "LoadTop") && CompareTag("CraneDestination"))
         {
             if (name == "ResetCheck")
-                return; // Skip if the load is in the reset position
-            meshRenderer.material = insideColor; // Change the color of the crane destination to green when the load is in position
-            if (craneSequence.isCraneMoving == false)
+                return;
+
+            bool isFinalTarget = SignalmanManager.Instance.currentTargetIndex >= SignalmanManager.Instance.currentTargets.Length - 1;
+            bool matchesStage = other.name == "LoadBottom" ? isFinalTarget : !isFinalTarget;
+            if (!matchesStage)
+                return;
+
+            meshRenderer.material = insideColor;
+
+            if (!craneSequence.isCraneMoving)
             {
-                bool settled = pivot == null || pivot.SwingAmount < 1f;
+                bool settled = pivot == null || pivot.SwingAmount < 3f;
                 if (settled)
                 {
                     Rigidbody rb = other.attachedRigidbody;
                     Vector3 loadPoint = rb != null ? rb.worldCenterOfMass : other.bounds.center;
                     Vector3 diff = transform.position - loadPoint;
                     diff.y = 0f;
+
                     craneSequence.CalculatePlacement(diff.magnitude);
                     SignalmanManager.Instance.NextArea();
                 }
-            }
-        } else if (other.CompareTag("Hook") && CompareTag("CraneDestination"))
-        {
-            meshRenderer.material = insideColor; // Change the color of the crane destination to green when the hook is in position
-            if (!craneSequence.isCraneMoving)
-            {
-                craneSequence.EnableAllButtons(false); // Disable all buttons when the hook is ready and the crane is not moving
-                craneSequence.shackleSocket.enabled = true;
-                other.tag = "Untagged";
-                gameObject.SetActive(false); // Disable the crane destination once the hook is ready and the crane is not moving
             }
         }
 

@@ -28,7 +28,7 @@ public class SignalmanManager : MonoBehaviour
     [SerializeField] List<SignalSprite> signalSpriteList;
     Dictionary<string, Sprite> signalSprites = new Dictionary<string, Sprite>();
     public int incorrectSignals = 0;
-    public int currentSignalIndex;
+    public int currentTargetIndex;
     public GameObject[] targets;
     public GameObject[] practiceTargets;
     public GameObject navUI;
@@ -43,6 +43,7 @@ public class SignalmanManager : MonoBehaviour
     [Header("Load Settings")]
     public bool isLoadAttached = false;
     [SerializeField] Transform loadPos; // Position of the load to determine its relation to the target area
+    public GameObject[] currentTargets;
 
     void Awake()
     {
@@ -68,7 +69,7 @@ public class SignalmanManager : MonoBehaviour
         }
 
         // Initialize the signalman signal to the first target area
-        currentSignalIndex = 0;
+        currentTargetIndex = 0;
 
         // Ensure that there are target areas assigned in the inspector
         if (targets.Length == 0)
@@ -101,7 +102,7 @@ public class SignalmanManager : MonoBehaviour
         if (craneOpsUis.activeSelf == false)
             craneOpsUis.SetActive(true);
         FindSignalDirection();
-        targets[currentSignalIndex].SetActive(true); // Ensure the current target area is active
+        targets[currentTargetIndex].SetActive(true); // Ensure the current target area is active
         if (craneSequence.hasOperationCompleted) return; // Stop updating the time and incorrect signals if the operation is complete
         timeElapsed += Time.deltaTime;
         UI.Instance.UpdateScoreText("TimeText", (int)timeElapsed, "Time Elapsed");
@@ -113,9 +114,8 @@ public class SignalmanManager : MonoBehaviour
     /// </summary>
     public void NextArea()
     {
-        currentSignalIndex++;
-        var currentTargets = craneSequence.isPracticeMode ? practiceTargets : targets;
-        if (currentSignalIndex >= currentTargets.Length)
+        currentTargetIndex++;
+        if (currentTargetIndex >= currentTargets.Length)
         {
             UI.Instance.UpdateFeedbackText(craneSequence.isPracticeMode ? "Practice mode completed!" : "All target areas completed!");
             if (!craneSequence.isPracticeMode)
@@ -125,21 +125,21 @@ public class SignalmanManager : MonoBehaviour
                 // Unsubscribe from events as the sequence is complete
                 Events.Instance.onLoadLoaded -= OnLoadLoaded;
                 Events.Instance.onLoadUnloaded -= OnLoadUnloaded;
+                    
+                signalmanSignal.text = "Completed";
+                currentSignal = "Completed";
+                signalImage.sprite = signalSprites[currentSignal];
             }
 
-            currentTargets[currentSignalIndex - 1].SetActive(false); // Hide the last target area
-                
-            signalmanSignal.text = "Completed";
-            currentSignal = "Completed";
-            signalImage.sprite = signalSprites[currentSignal];
+            currentTargets[currentTargetIndex - 1].SetActive(false); // Hide the last target area
 
             return;
         }
         foreach (GameObject target in currentTargets)
             target.SetActive(false);
 
-        currentTargets[currentSignalIndex].GetComponent<Collider>().enabled = true; // Enable the collider for the current target area
-        currentTargets[currentSignalIndex].SetActive(true);
+        currentTargets[currentTargetIndex].GetComponent<Collider>().enabled = true; // Enable the collider for the current target area
+        currentTargets[currentTargetIndex].SetActive(true);
     }
 
     /// <summary>
@@ -147,10 +147,10 @@ public class SignalmanManager : MonoBehaviour
     /// </summary>
     public void FindSignalDirection()
     {
-        if (currentSignalIndex >= targets.Length || loadPos == null) return;
+        if (currentTargetIndex >= targets.Length || loadPos == null) return;
 
         // Calculate the difference between the load's position and the current target area's position
-        Vector3 diff = targets[currentSignalIndex].transform.position - loadPos.position;
+        Vector3 diff = targets[currentTargetIndex].transform.position - loadPos.position;
         string wanted = ComputeSignal(diff);
 
         if (wanted == currentSignal)
@@ -172,7 +172,8 @@ public class SignalmanManager : MonoBehaviour
         }
 
         signalmanSignal.text = currentSignal;
-        signalImage.sprite = signalSprites[currentSignal];
+        if (signalSprites.TryGetValue(currentSignal, out var sp))
+            signalImage.sprite = sp;
         signalImage.preserveAspect = true;
     }
 
@@ -187,7 +188,7 @@ public class SignalmanManager : MonoBehaviour
         const float tolerance = .5f;
 
         // If the crane is at the first or last target area, return "Up" or "Down" respectively
-        if (currentSignalIndex == 0 || currentSignalIndex == targets.Length - 1) return diff.y > 0 ? "Up" : "Down";
+        if (currentTargetIndex == 0 || currentTargetIndex == targets.Length - 1) return diff.y > 0 ? "Up" : "Down";
 
         // Check if x and z are within the tolerance
         bool xAligned = Mathf.Abs(diff.x) <= tolerance;
@@ -202,7 +203,6 @@ public class SignalmanManager : MonoBehaviour
             else if (zAligned) useX = true;
             else
             {
-                Debug.LogWarning("Unable to determine which axis to use for signal calculation. Defaulting to x-axis.");
                 useX = true;
             }
             return useX ? (diff.x > 0 ? "East" : "West")
@@ -219,7 +219,7 @@ public class SignalmanManager : MonoBehaviour
     /// <param name="show"></param>
     public void ShowTarget(bool show)
     {
-        var currentTargets = craneSequence.isPracticeMode ? practiceTargets : targets;
+        currentTargets = craneSequence.isPracticeMode ? practiceTargets : targets;
         var currentNavUI = craneSequence.isPracticeMode ? practiceNavUI : navUI;
         practiceNavUI.SetActive(false);
         navUI.SetActive(false);
@@ -232,10 +232,10 @@ public class SignalmanManager : MonoBehaviour
         }
 
         // Show the current target area if the load is attached and the current signal index is valid
-        if (currentSignalIndex < currentTargets.Length)
+        if (currentTargetIndex < currentTargets.Length)
         {
-            currentTargets[currentSignalIndex].GetComponent<Collider>().enabled = show;
-            currentTargets[currentSignalIndex].SetActive(show);
+            currentTargets[currentTargetIndex].GetComponent<Collider>().enabled = show;
+            currentTargets[currentTargetIndex].SetActive(show);
         }
     }
 
@@ -247,7 +247,6 @@ public class SignalmanManager : MonoBehaviour
     public void CheckSignal(string direction)
     {
         if (!craneSequence.hasOperationStarted) return;
-        if (!craneSequence.isHookReady) return;
         if (direction != currentSignal) incorrectSignals++;
     }
 

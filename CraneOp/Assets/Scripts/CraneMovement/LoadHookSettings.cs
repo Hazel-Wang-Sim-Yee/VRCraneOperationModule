@@ -142,7 +142,6 @@ public class LoadHookSettings : MonoBehaviour
 
         SignalmanManager.Instance.isLoadAttached = true; // Set the isLoadAttached flag to true when the load is attached.
         shackle.interactionLayers = InteractionLayerMask.GetMask("LockedGear");
-        shackle.GetComponent<GearSettings>().SwapAttachmentPoint();
         Events.Instance.LoadLoaded();
     }
 
@@ -171,7 +170,6 @@ public class LoadHookSettings : MonoBehaviour
         SignalmanManager.Instance.isLoadAttached = false; // Set the isLoadAttached flag to false when the load is detached.
         shackle.interactionLayers = InteractionLayerMask.GetMask("Gear");
         shackle.interactionLayers |= InteractionLayerMask.GetMask("Shackle");
-        shackle.GetComponent<GearSettings>().ResetAttachmentPoint();
         Events.Instance.LoadUnloaded();
     }
 

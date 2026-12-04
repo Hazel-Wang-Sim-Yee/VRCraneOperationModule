@@ -42,7 +42,7 @@ public class Pivot : MonoBehaviour
 
         angVel.x = Mathf.Clamp(angVel.x, -maxAngVel, maxAngVel);
         angVel.y = Mathf.Clamp(angVel.y, -maxAngVel, maxAngVel);
-        
+
         angle.x = Mathf.Clamp(angle.x + angVel.x * Time.fixedDeltaTime, -maxAngle, maxAngle);
         angle.y = Mathf.Clamp(angle.y + angVel.y * Time.fixedDeltaTime, -maxAngle, maxAngle);
 

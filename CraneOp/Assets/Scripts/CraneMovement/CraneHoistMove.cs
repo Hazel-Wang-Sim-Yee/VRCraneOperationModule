@@ -31,6 +31,10 @@ public class CraneHoistMove : MonoBehaviour
     // These must be KINEMATIC Rigidbodies and should not be children of anything moved by transform.
     [SerializeField] Rigidbody leftAttachRb;
     [SerializeField] Rigidbody rightAttachRb;
+    [SerializeField] Rigidbody leftAttachRb2;
+    [SerializeField] Rigidbody rightAttachRb2;
+    Vector3 leftAttachRb2Offset;
+    Vector3 rightAttachRb2Offset;
     Vector3 leftAttachOffset;
     Vector3 rightAttachOffset;
 
@@ -43,10 +47,12 @@ public class CraneHoistMove : MonoBehaviour
 
     [Header("Script References")]
     [SerializeField] LoadHookSettings loadHookSettings;
+    [SerializeField] CraneSequence craneSequence;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        if (craneSequence == null) craneSequence = FindAnyObjectByType<CraneSequence>();
         Events.Instance.onHoistUp += HoistUp;
         Events.Instance.onHoistDown += HoistDown;
         Events.Instance.onStopMovement += StopMovement;
@@ -64,6 +70,8 @@ public class CraneHoistMove : MonoBehaviour
         // if the hoist and trolley sit at different heights.
         leftAttachOffset = leftAttachRb.position - transform.position;
         rightAttachOffset = rightAttachRb.position - transform.position;
+        leftAttachRb2Offset = leftAttachRb2.position - transform.position;
+        rightAttachRb2Offset = rightAttachRb2.position - transform.position;
     }
 
     // Only the non-physics marker is updated here.
@@ -74,7 +82,7 @@ public class CraneHoistMove : MonoBehaviour
         loadPos.z = trolley.position.z;
         if (loadHookSettings.load != null)
         {
-            loadPos.y = loadHookSettings.load.transform.position.y; // Keep the load's y position constant
+            loadPos.y = GameObject.Find("LoadTop").transform.position.y; // Keep the load's y position constant
         }
         loadPosition.position = loadPos;
     }
@@ -110,13 +118,15 @@ public class CraneHoistMove : MonoBehaviour
 
         leftAttachRb.MovePosition(nextPosition + leftAttachOffset);
         rightAttachRb.MovePosition(nextPosition + rightAttachOffset);
+        leftAttachRb2.MovePosition(nextPosition + leftAttachRb2Offset);
+        rightAttachRb2.MovePosition(nextPosition + rightAttachRb2Offset);
 
         if (arrived)
         {
             // If crane reached last target area, do not display feedback text for hoist up or down.
-            if (SignalmanManager.Instance.currentSignalIndex < SignalmanManager.Instance.targets.Length -1)
-            {
-                UI.Instance.UpdateFeedbackText(isHoistUp ? "Hoist is at its minimum length." : "Hoist is at its maximum length.");
+            if (SignalmanManager.Instance.currentTargetIndex < SignalmanManager.Instance.targets.Length -1)
+            {   if (!craneSequence.isTogglingMode)
+                    UI.Instance.UpdateFeedbackText(isHoistUp ? "Hoist is at its minimum length." : "Hoist is at its maximum length.");
             }
             StopMovement();
         }
@@ -178,5 +188,4 @@ public class CraneHoistMove : MonoBehaviour
     {
         isMoving = false;
     }
-
 }
