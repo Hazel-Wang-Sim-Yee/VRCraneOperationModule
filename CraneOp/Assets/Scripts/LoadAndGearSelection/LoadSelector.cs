@@ -14,6 +14,7 @@ using UnityEngine.Rendering;
 
 public class LoadSelector : MonoBehaviour
 {
+    [SerializeField] CraneSequence craneSequence;
     [Header("UI References")]
     [SerializeField] List<Button> loadOptions;
     [SerializeField] TextMeshProUGUI selectedOptionText;
@@ -33,6 +34,11 @@ public class LoadSelector : MonoBehaviour
         public GameObject loadPrefab;
         public List<Sprite> gearSprites;
         public List<string> gearNames;
+        public float hoistDownY;
+        public float hoistUpY;
+        public float startingRopeLength;
+        public float loadSocketOffsetY;
+        public float targetsYPos;
     }
 
     [Header("Load Tracking")]
@@ -59,6 +65,7 @@ public class LoadSelector : MonoBehaviour
     void Start()
     {
         // Validation checks and initialisations
+        if (craneSequence == null) craneSequence = FindAnyObjectByType<CraneSequence>();
         if (loadOptions == null || loadOptions.Count == 0) Debug.LogError("Please assign load options");
         if (selectedOptionText == null) Debug.LogWarning("Select Option Text is null. Please assign it in the inspector.");
         if (gearSelectionText == null) Debug.LogWarning("Gear Select Text is null. Please assign it in the inspector.");
@@ -196,9 +203,72 @@ public class LoadSelector : MonoBehaviour
     {
         // Spawn the load they have selected below the crane
         LoadDetails details = GetLoad(currentSelectedOption);
-        if (details == null) yield break;
-        SpawnLoad();
+        if (details == null)
+        {
+            UI.Instance.UpdateFeedbackText("Select a load first.");
+            yield break;
+        }
         if (details.loadPrefab == null) yield break;
+
+        // Adjust the hoistdown and hoistup pos to match the current load
+        GameObject.Find("HoistDown").transform.localPosition = new Vector3(0, details.hoistDownY, 0);
+        GameObject.Find("HoistUp").transform.localPosition = new Vector3(0, details.hoistUpY, 0);
+
+        // Adjust the rope lengths to match the current load
+        List<CraneRope> ropes = new List<CraneRope>(FindObjectsOfType<CraneRope>());
+        foreach (CraneRope rope in ropes)
+        {
+            rope.ropeLength = details.startingRopeLength;
+            rope.ApplyLength();
+        }
+
+        // Adjust the load socket position to match the current load
+        GameObject loadSocket = GameObject.Find("LoadSocket");
+        if (loadSocket != null)
+        {
+            Vector3 socketPos = loadSocket.transform.localPosition;
+            socketPos.y = details.loadSocketOffsetY;
+            loadSocket.transform.localPosition = socketPos;
+        }
+        else
+        {
+            Debug.LogWarning("LoadSocket not found in the scene.");
+        }
+
+        // Adjust the target positions to match the current load
+        for (int i = 0; i < SignalmanManager.Instance.targets.Length-1; i++)
+        {
+            Vector3 targetPos = SignalmanManager.Instance.targets[i].transform.localPosition;
+            targetPos.y = details.targetsYPos;
+            SignalmanManager.Instance.targets[i].transform.localPosition = targetPos;
+        }
+        for (int i = 0; i < SignalmanManager.Instance.practiceTargets.Length-1; i++)
+        {
+            Vector3 targetPos = SignalmanManager.Instance.practiceTargets[i].transform.localPosition;
+            targetPos.y = details.targetsYPos;
+            SignalmanManager.Instance.practiceTargets[i].transform.localPosition = targetPos;
+        }
+
+        // Adjust the line renderer positions to match the current load
+        if (craneSequence != null)
+        {
+            LineRenderer operationLineRenderer = craneSequence.operationLineRenderer.GetComponent<LineRenderer>();
+            LineRenderer practiceLineRenderer = craneSequence.practiceLineRenderer.GetComponent<LineRenderer>();
+            for (int i = 1; i < operationLineRenderer.positionCount; i++)
+            {
+                Vector3 targetPos = operationLineRenderer.GetPosition(i);
+                targetPos.y = SignalmanManager.Instance.targets[i-1].transform.position.y;
+                operationLineRenderer.SetPosition(i, targetPos);
+            }
+            for (int i = 1; i < practiceLineRenderer.positionCount; i++)
+            {
+                Vector3 targetPos = practiceLineRenderer.GetPosition(i);
+                targetPos.y = SignalmanManager.Instance.practiceTargets[i-1].transform.position.y;
+                practiceLineRenderer.SetPosition(i, targetPos);
+            }
+        }
+
+        SpawnLoad();
         foreach(var grab in allGears)
         {
             var settings = grab.GetComponent<GearSettings>();
@@ -208,6 +278,9 @@ public class LoadSelector : MonoBehaviour
             AttachToSocket(grab);
             break;
         }
+        GameObject.Find("ConfirmButton").GetComponent<Button>().interactable = false;
+        foreach (Button b in loadOptions)
+            b.interactable = false;
         yield return new WaitForSeconds(1f);
 
         if (disables != null && disables.Count != 0)
@@ -246,6 +319,9 @@ public class LoadSelector : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Hides all gears that are not required for the selected load.
+    /// </summary>
     void HideUnusedGears()
     {
         foreach (var gear in allGears)
@@ -253,6 +329,10 @@ public class LoadSelector : MonoBehaviour
                 gear.gameObject.SetActive(false);
     }
 
+    /// <summary>
+    /// Spawns the selected load at the designated spawn position.
+    /// If a load is already spawned, it will be destroyed before spawning the new one.
+    /// </summary>
     void SpawnLoad()
     {
         LoadDetails details = GetLoad(currentSelectedOption);
@@ -271,12 +351,21 @@ public class LoadSelector : MonoBehaviour
         currentSpawnedLoad = Instantiate(details.loadPrefab, loadSpawnPos);
     }
 
+    /// <summary>
+    /// Confirms the selected load and starts the coroutine to wait before moving on to the next stage.
+    /// This method ensures that the coroutine is not started multiple times if the player presses the confirm button repeatedly.
+    /// </summary>
     public void ConfirmOption()
     {
         if (waitingCoroutine != null) return;
         waitingCoroutine = StartCoroutine(WaitBeforeMoving());
     }
 
+    /// <summary>
+    /// Attaches the selected gear to the shackle socket, ensuring that it is properly selected and locked in place.
+    /// It also updates the interaction layers to prevent further manipulation of the gear.
+    /// </summary>
+    /// <param name="gear"></param>
     void AttachToSocket(XRGrabInteractable gear)
     {
         if (shackleSocket.hasSelection) return;

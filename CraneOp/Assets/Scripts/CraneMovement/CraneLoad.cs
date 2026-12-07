@@ -60,6 +60,7 @@ public class CraneLoad : MonoBehaviour
         Body = GetComponent<Rigidbody>();
         Body.mass = mass;
         if (overrideCenterOfMass) Body.centerOfMass = localCenterOfMass;
+        gameObject.name = "Load";
     }
 
     void OnEnable()
@@ -109,10 +110,18 @@ public class CraneLoad : MonoBehaviour
         }
         if (loadHookSettings.load == this.gameObject)
         {
-            if (SignalmanManager.Instance.currentSignalIndex < SignalmanManager.Instance.targets.Length)
+            if (craneSequence.isTogglingMode)
+            {
+                DrawLineToTarget(transform.position);
+                return;
+            }
+            if (SignalmanManager.Instance.currentTargetIndex < SignalmanManager.Instance.targets.Length)
             {
                 if (drawLine && lineRenderer != null)
-                    DrawLineToTarget(SignalmanManager.Instance.targets[SignalmanManager.Instance.currentSignalIndex].transform.position);
+                    if (craneSequence.isPracticeMode)
+                        DrawLineToTarget(SignalmanManager.Instance.practiceTargets[SignalmanManager.Instance.currentTargetIndex].transform.position);
+                    else
+                        DrawLineToTarget(SignalmanManager.Instance.targets[SignalmanManager.Instance.currentTargetIndex].transform.position);
                 else if (!drawLine && lineRenderer != null)
                     lineRenderer.positionCount = 0; // Clear the line when not drawing
             } else 

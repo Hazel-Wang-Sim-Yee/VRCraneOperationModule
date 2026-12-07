@@ -17,13 +17,16 @@ public class CraneObjectMove : MonoBehaviour
     }
     private Vector3 targetPosition;
     public bool isMoving = false;
-
+    Direction moveDirection;
     public float moveSpeed = 1f;
     Vector3 lastPos;
     public Vector3 lastCraneVelocity;
     public Rigidbody loadRB;
     [SerializeField] float swingStrength = 0.2f;
+
+    [Header("Script References")]
     [SerializeField] LoadHookSettings loadHookSettings;
+    [SerializeField] CraneSequence craneSequence;
 
     Transform crane;
 
@@ -34,6 +37,7 @@ public class CraneObjectMove : MonoBehaviour
         Events.Instance.onMoveEast += MoveEast;
         Events.Instance.onMoveWest += MoveWest;
         Events.Instance.onStopMovement += StopMovement;
+        if (craneSequence == null) craneSequence = FindAnyObjectByType<CraneSequence>();
     }
 
     void FixedUpdate()
@@ -54,7 +58,10 @@ public class CraneObjectMove : MonoBehaviour
 
         if (transform.position == targetPosition)
         {
-            UI.Instance.UpdateFeedbackText("Crane can't move further.");
+            if (moveDirection == Direction.East)
+                craneSequence.hasEastReached = true;
+            if (!craneSequence.isTogglingMode)
+                UI.Instance.UpdateFeedbackText("Crane can't move further.");
             StopMovement();
         }
         lastCraneVelocity = (transform.position - lastPos)/Time.fixedDeltaTime;
@@ -83,6 +90,7 @@ public class CraneObjectMove : MonoBehaviour
         }
 
         // Sets the target position to the calculated destination
+        moveDirection = direction;
         targetPosition = destination;
         isMoving = true;
     }
@@ -99,6 +107,7 @@ public class CraneObjectMove : MonoBehaviour
     public void StopMovement()
     {
         isMoving = false;
+        if (crane)
         if (loadRB == null) return;
         Vector3 v = lastCraneVelocity;
         v.y = 0f;

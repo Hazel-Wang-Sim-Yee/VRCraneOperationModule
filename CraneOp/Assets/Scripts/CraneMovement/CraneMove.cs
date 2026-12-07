@@ -15,14 +15,18 @@ public class CraneMove : MonoBehaviour
     }
     private Vector3 targetPosition;
     public bool isMoving = false;
-
+    Direction moveDirection;
     public float moveSpeed = 1f;
+
+    [Header("Script References")]
+    [SerializeField] CraneSequence craneSequence;
 
     void Start()
     {
         Events.Instance.onMoveSouth += MoveSouth;
         Events.Instance.onMoveNorth += MoveNorth;
         Events.Instance.onStopMovement += StopMovement;
+        if (craneSequence == null) craneSequence = FindAnyObjectByType<CraneSequence>();
     }
 
     void FixedUpdate()
@@ -38,8 +42,11 @@ public class CraneMove : MonoBehaviour
 
         if (transform.position == targetPosition)
         {
-            isMoving = false;
-            UI.Instance.UpdateFeedbackText("Crane can't move further.");
+            if (moveDirection == Direction.North)
+                craneSequence.hasNorthReached = true;
+            if (!craneSequence.isTogglingMode)
+                UI.Instance.UpdateFeedbackText("Crane can't move further.");
+            StopMovement();
         }
     }
 
@@ -65,6 +72,7 @@ public class CraneMove : MonoBehaviour
         }
 
         // Sets the target position to the calculated destination
+        moveDirection = direction;
         targetPosition = destination;
         isMoving = true;
     }

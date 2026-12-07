@@ -9,9 +9,6 @@ EditorBuildSettings:
     path: Assets/Scenes/Components Basics.unity
     guid: 68005256c8c2d7645a8419e306e603a5
   - enabled: 1
-    path: Assets/Scenes/Crane Operations Practice.unity
-    guid: cb6e45b3875d4034db0effce3a844b86
-  - enabled: 1
     path: Assets/Scenes/Crane Operations.unity
     guid: df916c71ece4d324cbc7298acfb4d932
   m_configObjects:

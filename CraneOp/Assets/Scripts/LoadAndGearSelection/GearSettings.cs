@@ -1,15 +1,9 @@
 using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit.Interactors;
-using UnityEngine.XR.Interaction.Toolkit.Interactables;
-using UnityEngine.XR.Interaction.Toolkit;
 
 public enum GearType {Shackle, Hook, Sling, Other};
 public class GearSettings : MonoBehaviour
 {
     public GearType gearType;
-    XRGrabInteractable grab;
-    Transform primaryAttachPoint;
-    [SerializeField] Transform secondaryAttachPoint;
     [SerializeField] Renderer[] meshRenderers;
     [SerializeField] Material[][] originals;   // original materials for each renderer
 
@@ -35,26 +29,6 @@ public class GearSettings : MonoBehaviour
             }
         }
     }
-
-    void Start()
-    {
-        grab = GetComponent<XRGrabInteractable>();
-        primaryAttachPoint = grab.attachTransform;   // remember the original
-    }
-
-    /// <summary>
-    /// Change the attachment point to the one for attaching onto the crane.
-    /// </summary>
-    public void SwapAttachmentPoint()
-    {
-        if (secondaryAttachPoint == null) return;
-        grab.attachTransform = secondaryAttachPoint;
-    }
-
-    /// <summary>
-    /// Change back the attachment point to the original one
-    /// </summary>
-    public void ResetAttachmentPoint() => grab.attachTransform = primaryAttachPoint;
 
     public void HighlightUnhighlight(bool highlighting)
     {

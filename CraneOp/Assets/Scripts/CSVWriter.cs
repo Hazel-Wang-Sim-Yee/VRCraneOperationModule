@@ -67,7 +67,7 @@ public class CSVWriter : MonoBehaviour
             foreach (Player p in allPlayersData.player)
             {
                 TimeSpan time = TimeSpan.FromSeconds(p.time);
-                tw.WriteLine($"{CsvText(p.employeeId)},{Csv(p.employeeName)},{p.currentTime},{time.ToString(@"mm\:ss")},{p.collisions},{p.signalAccuracy},{p.travelAccuracy}%");
+                tw.WriteLine($"{CsvText(p.employeeId)},{Csv(p.employeeName)},{p.currentTime},{time.Minutes:00}:{time.Seconds:00},{p.collisions},{p.signalAccuracy},{p.travelAccuracy}%");
             }
         }
 
@@ -87,7 +87,7 @@ public class CSVWriter : MonoBehaviour
         {
             employeeId = id,
             employeeName = name,
-            currentTime = $"{System.DateTime.Now:HH:mm}",
+            currentTime = $"{System.DateTime.Now:HH:mm:ss}",
             time = time,
             collisions = collisions,
             signalAccuracy = signalAccuracy,
@@ -103,7 +103,7 @@ public class CSVWriter : MonoBehaviour
     string GetSavePath()
     {
     #if UNITY_ANDROID && !UNITY_EDITOR
-        return Path.Combine(Application.persistentDataPath, "results.csv");
+        return Path.Combine(Application.persistentDataPath, $"CraneOp_{System.DateTime.Now:yyyyMMdd}.csv");
     #else
         string downloads = Path.Combine(
             System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile),

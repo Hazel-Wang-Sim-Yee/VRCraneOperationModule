@@ -31,6 +31,10 @@ public class UI : MonoBehaviour
     [Tooltip("Drag all the world-space canvases you want to rotate here.")]
     [SerializeField] List<Canvas> canvasesToRotate;
 
+    [Header("Button Sprites")]
+    public Sprite greenShortButton;
+    public Sprite redShortButton;
+
     void Awake()
     {
         if (Instance != null && Instance != this)

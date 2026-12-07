@@ -15,14 +15,28 @@ using UnityEngine.Rendering;
 public class CraneSequence : MonoBehaviour
 {
     [SerializeField] GameObject dangerZone;
+
+    [Header("Employee Details")]
     string employeeId;
     string employeeName;
     [SerializeField] TMP_InputField employeeIdInput;
     [SerializeField] TMP_InputField employeeNameInput;
-    public bool isPracticeMode;
 
-    [Header("Controller Buttons (automatically assigned if not set)")]
+    [Header("Practice Mode Settings")]
+    [SerializeField] Button practiceModeButton;
+    public bool isPracticeMode;
+    public GameObject practiceLineRenderer;
+    public GameObject operationLineRenderer;
+    public bool isTogglingMode;
+
+    [Header("Reset Settings")]
+    public bool hasEastReached;
+    public bool hasNorthReached;
+
+    [Header("Controller Buttons")]
     public List<Button> buttons = new List<Button>(); // Array of buttons to be activated/deactivated
+    public Button startButton;
+    public Button stopButton;
 
     [Header("Target Tracking")]
     public bool isCraneMoving = false; // Flag to indicate if the crane is moving
@@ -33,12 +47,13 @@ public class CraneSequence : MonoBehaviour
 
     [Header("Operation State")]
     public bool startButtonPressed = false; // Flag to indicate if the start button has been pressed
-    public bool isHookReady = false;
     public bool hasOperationStarted = false; // Flag to indicate if the crane operation has started
     public bool hasOperationCompleted = false; // Flag to indicate if the crane operation has completed
+    [SerializeField] List<GameObject> startLoadSelection;
+
+    [Header("XR")]
     XRGrabInteractable loadInteractable; // Reference to the XRGrabInteractable component of the load
     public XRSocketInteractor shackleSocket;
-    [SerializeField] List<GameObject> startLoadSelection;
 
     [Header("Script References")]
     [SerializeField] LoadHookSettings loadHookSettings; // Reference to the LoadHookSettings script to manage the load's state
@@ -55,36 +70,46 @@ public class CraneSequence : MonoBehaviour
         // Auto-find might be broken at times so assign the buttons manually in the inspector to prevent issues.
         if (buttons == null || buttons.Count == 0)
         {
-            buttons.Add(GameObject.Find("East").GetComponent<Button>());
-            buttons.Add(GameObject.Find("West").GetComponent<Button>());
-            buttons.Add(GameObject.Find("North").GetComponent<Button>());
-            buttons.Add(GameObject.Find("South").GetComponent<Button>());
-            buttons.Add(GameObject.Find("Up").GetComponent<Button>());
-            buttons.Add(GameObject.Find("Down").GetComponent<Button>());
+            Debug.LogWarning("No movement buttons assigned", this);
         }
+        if (startButton == null) Debug.LogWarning("No start button assigned", this);
+        if (stopButton == null) Debug.LogWarning("No stop button assigned", this);
 
-        foreach (Button button in buttons)
-            button.interactable = false; // Disable all buttons at the start of the sequence
+        if (buttons != null && buttons.Count > 0)
+            foreach (Button button in buttons)
+                button.interactable = false; // Disable all buttons at the start of the sequence
 
         dangerZone.SetActive(false); // Disable the danger zone at the start of the sequence
         // Subscribe to the load loaded and sequence complete events to manage the load's interactable state
-        Events.Instance.onLoadLoaded += () => {loadInteractable = loadHookSettings.load.GetComponent<XRGrabInteractable>(); SignalmanManager.Instance.currentSignalIndex = 0;};
+        Events.Instance.onLoadLoaded += () => {loadInteractable = loadHookSettings.load.GetComponent<XRGrabInteractable>(); SignalmanManager.Instance.currentTargetIndex = 0;};
         Events.Instance.onSequenceComplete += CompleteOperation;
     }
 
     void Update()
     {
-        // If the load is not attached or the start button has not been pressed, return early to prevent further processing
+        // If the load is not attached, return
         if (!SignalmanManager.Instance.isLoadAttached) return;
+
+        // Ensure that if the player ends up pressing the e-stop button, still update the accuracy
+        if (GameObject.Find("AccuracyText") != null)
+            UI.Instance.UpdateScoreText("AccuracyText", (int)travelAccuracy, "Accuracy");
+        
+        // If start button not pressed or crane is reseting, return
         if (!startButtonPressed) return;
+        if (isTogglingMode) return;
 
-        if (SignalmanManager.Instance.currentSignalIndex == 0 || SignalmanManager.Instance.currentSignalIndex == SignalmanManager.Instance.targets.Length - 1)
-            ActivateHoistButtons(true); // Enable hoisting buttons if the crane is at the last target area
-        else
-            ActivateHoistButtons(false); // Disable hoisting buttons if the crane is not at the first or last target area
+        // Display the correct linerenderer
+        practiceLineRenderer.SetActive(isPracticeMode);
+        operationLineRenderer.SetActive(!isPracticeMode);
 
-        if (isPracticeMode) return;
-        UI.Instance.UpdateScoreText("AccuracyText", (int)travelAccuracy, "Accuracy");
+        // Enable the movement buttons according to target index
+        if (SignalmanManager.Instance.currentTargetIndex < SignalmanManager.Instance.currentTargets.Length)
+        {
+            if (SignalmanManager.Instance.currentTargetIndex == 0 || SignalmanManager.Instance.currentTargetIndex == SignalmanManager.Instance.currentTargets.Length - 1)
+                ActivateHoistButtons(true); // Enable hoisting buttons if the crane is at the last target area
+            else
+                ActivateHoistButtons(false); // Disable hoisting buttons if the crane is not at the first or last target area
+        }
     }
 
     /// <summary>
@@ -110,15 +135,18 @@ public class CraneSequence : MonoBehaviour
     public void SetCraneMovingState(bool moving)
     {
         isCraneMoving = moving;
-        if (!isHookReady) return;
         // If crane already moved once and the operation has not started, set the operation as started
         if (isCraneMoving && hasOperationStarted)
+        {
             if (loadInteractable!=null)
             // Lock the load to not allow the player to interact with it throughout the operation
             loadInteractable.interactionLayers = InteractionLayerMask.GetMask("LockedLoad");
+        }
         else
+        {
             if (loadInteractable!=null)
             loadInteractable.interactionLayers = InteractionLayerMask.GetMask("Load");
+        }
     }
 
     /// <summary>
@@ -137,7 +165,7 @@ public class CraneSequence : MonoBehaviour
         UI.Instance.UpdateScoreText("WrongSignalStat", SignalmanManager.Instance.incorrectSignals, "Wrong Signals");
         UI.Instance.UpdateScoreText("AccuracyStat", (int)travelAccuracy, "Accuracy");
 
-        CSVWriter.Instance.AddEntry(employeeId, $"\"{employeeName}\"", SignalmanManager.Instance.timeElapsed, FindAnyObjectByType<CollisionManager>().totalCollisions, SignalmanManager.Instance.incorrectSignals, travelAccuracy);
+        CSVWriter.Instance.AddEntry(employeeId, employeeName, SignalmanManager.Instance.timeElapsed, FindAnyObjectByType<CollisionManager>().totalCollisions, SignalmanManager.Instance.incorrectSignals, travelAccuracy);
     }
 
 
@@ -152,8 +180,6 @@ public class CraneSequence : MonoBehaviour
         {
             hasOperationStarted = true; // Set the operation state to started when the start button is pressed
             dangerZone.SetActive(true);
-            if (!isHookReady)
-                ActivateHoistButtons(true); // Enable hoisting buttons if the hook is not ready
         } else
         {
             EnableAllButtons(false); // Disable all buttons if the start button is not pressed
@@ -190,6 +216,46 @@ public class CraneSequence : MonoBehaviour
         travelAccuracy = Mathf.Clamp01(1f - average / maxDistance) * 100f;
     }
 
+
+    /// <summary>
+    /// Toggles the practice mode on or off, resets the crane operation state, and enables/disables the appropriate target areas based on the mode.
+    /// </summary>
+    public void TogglePracticeMode()
+    {
+        // Prevent player from touching the buttons
+        foreach (Button b in buttons)
+        {
+            if (b.GetComponent<ControllerState>().isButtonPressed)
+            {
+                UI.Instance.UpdateFeedbackText($"Stop the crane from moving {b.name} first.");
+                return;
+            }
+        }
+
+        // Set the bools and button states
+        isTogglingMode = true;
+        isPracticeMode = !isPracticeMode;
+        if (!isPracticeMode) practiceModeButton.interactable = false;
+        practiceModeButton.GetComponentInChildren<TextMeshProUGUI>().text = isPracticeMode ? "Practice Mode: ON" : "Practice Mode: OFF";
+        practiceModeButton.GetComponent<Image>().sprite = isPracticeMode ? UI.Instance.greenShortButton : UI.Instance.redShortButton;
+        ResetStats();
+        EnableAllButtons(false);
+        startButton.interactable = false;
+        stopButton.interactable = false;
+
+        // Reset the crane
+        StartCoroutine(ResetCraneAfterDelay(1.5f));
+        
+        // Disable all targets
+        foreach (GameObject obj in SignalmanManager.Instance.practiceTargets)
+            obj.SetActive(false);
+        foreach (GameObject obj in SignalmanManager.Instance.targets)
+            obj.SetActive(false);
+    }
+
+    /// <summary>
+    /// Sets the input fields for employee ID and name to the provided values.
+    /// </summary>
     public void SetNewEmployee()
     {
         employeeId = employeeIdInput.text.Trim();
@@ -202,5 +268,75 @@ public class CraneSequence : MonoBehaviour
         foreach(GameObject obj in startLoadSelection)
             obj.SetActive(true);
         GameObject.Find("EmployeeEntryCanvas").SetActive(false);
+    }
+
+    /// <summary>
+    /// Resets the crane operation statistics, including target count, total error, travel accuracy, and operation state.
+    /// It also resets the signalman manager's current signal index, incorrect signals count, and time elapsed, and updates the UI to reflect the reset state.
+    /// </summary>
+    public void ResetStats()
+    {
+        // Reset all stats
+        target = 0;
+        totalError = 0f;
+        travelAccuracy = 100f;
+        hasOperationCompleted = false;
+        SignalmanManager.Instance.currentTargetIndex = 0;
+        SignalmanManager.Instance.incorrectSignals = 0;
+        SignalmanManager.Instance.timeElapsed = 0f;
+        travelAccuracy = 100f;
+
+        // Update the UIs;
+        UI.Instance.UpdateScoreText("IncorrectSignalsText", 0, "Incorrect Signals");
+        UI.Instance.UpdateScoreText("AccuracyText", 100, "Accuracy");
+        UI.Instance.UpdateScoreText("TimeText", 0, "Time Elapsed");
+
+        SignalmanManager.Instance.ShowTarget(true);
+    }
+
+    /// <summary>
+    /// Coroutine to reset the crane's position after a specified delay.
+    /// It stops the crane's movement, waits for the delay, and then moves the crane back to its default position (East, North, Hoist Down).
+    /// This is used when toggling between practice and operation mode to ensure the crane is in the correct starting position for the new mode.
+    /// </summary>
+    /// <param name="delay"></param>
+    /// <returns></returns>
+    IEnumerator ResetCraneAfterDelay(float delay)
+    {
+        // Reset reached states
+        hasEastReached = false;
+        hasNorthReached = false;
+
+        // Disable guiding lines
+        practiceLineRenderer.SetActive(false);
+        operationLineRenderer.SetActive(false);
+
+        Events.Instance.StopMovement();
+        UI.Instance.UpdateFeedbackText("Reseting crane state..");
+        yield return new WaitForSeconds(delay);
+        
+        // 1. Reset East
+        Events.Instance.MoveEast();
+        UI.Instance.UpdateFeedbackText("Moving east..");
+        while (!hasEastReached)
+        {
+            yield return null;
+        }
+        Events.Instance.StopMovement();
+        yield return new WaitForSeconds(0.3f);   // let the hook and ropes settle
+
+        // 2. Reset North
+        Events.Instance.MoveNorth();
+        UI.Instance.UpdateFeedbackText("Moving north..");
+        while (!hasNorthReached)
+        {
+            yield return null;
+        }
+        Events.Instance.StopMovement();
+        yield return new WaitForSeconds(0.3f);   // let the hook and ropes settle
+
+        // 3. Reset Hoist
+        UI.Instance.UpdateFeedbackText("Moving Down..");
+        Events.Instance.HoistDown();
     }
 }
