@@ -227,7 +227,7 @@ public class CraneSequence : MonoBehaviour
         {
             if (b.GetComponent<ControllerState>().isButtonPressed)
             {
-                UI.Instance.UpdateFeedbackText($"Stop the crane from moving {b.name} first.");
+                UI.Instance.UpdateFeedbackText("Stop the crane from moving first.");
                 return;
             }
         }

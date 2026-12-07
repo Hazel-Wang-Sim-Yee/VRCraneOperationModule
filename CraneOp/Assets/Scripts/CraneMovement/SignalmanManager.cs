@@ -17,6 +17,19 @@ public class SignalmanManager : MonoBehaviour
     [SerializeField] GameObject craneOpsUis;
     public TextMeshProUGUI signalmanSignal;
     public string currentSignal = "";
+    public string signalDecipher => currentSignal switch
+    {
+        // How to add: Example HoistUpSlowly can be "HoistUpSlowly" => "Up"
+        "HoistUp"          => "Up",
+        "HoistDown"        => "Down",
+        "TrolleyIn"        => "East",
+        "TrolleyOut"       => "West",
+        "TravelToMe"       => "North",
+        "TravelAwayFromMe" => "South",
+        "Completed"        => "Completed",
+        "Stop"             => "Stop",
+        _                  => "No signal found" // Default
+    };
     [SerializeField] Image signalImage;
     [System.Serializable]
     public class SignalSprite
@@ -33,6 +46,7 @@ public class SignalmanManager : MonoBehaviour
     public GameObject[] practiceTargets;
     public GameObject navUI;
     public GameObject practiceNavUI;
+    GameObject currentNavUI => craneSequence.isPracticeMode ? practiceNavUI : navUI;
     string pendingSignal;
     float pendingSignalTimer;
     float signalStayTime = 0.2f; // Time in seconds to wait before updating the signalman signal
@@ -43,7 +57,7 @@ public class SignalmanManager : MonoBehaviour
     [Header("Load Settings")]
     public bool isLoadAttached = false;
     [SerializeField] Transform loadPos; // Position of the load to determine its relation to the target area
-    public GameObject[] currentTargets;
+    public GameObject[] currentTargets => craneSequence.isPracticeMode ? practiceTargets : targets;
 
     void Awake()
     {
@@ -92,17 +106,19 @@ public class SignalmanManager : MonoBehaviour
 
     void LateUpdate()
     {
-        if (craneSequence.hasOperationCompleted) return;
+        if (craneSequence.hasOperationCompleted || !craneSequence.startButtonPressed) return;
         if (craneSequence.isPracticeMode || craneSequence.isTogglingMode)
         {
-            craneOpsUis.SetActive(false);
+            if (craneSequence.isPracticeMode)
+                FindSignalDirection();
+            else
+                currentSignal = "Idle";
             return;
         }
         if (!craneSequence.hasOperationStarted) return;
         if (craneOpsUis.activeSelf == false)
             craneOpsUis.SetActive(true);
         FindSignalDirection();
-        targets[currentTargetIndex].SetActive(true); // Ensure the current target area is active
         if (craneSequence.hasOperationCompleted) return; // Stop updating the time and incorrect signals if the operation is complete
         timeElapsed += Time.deltaTime;
         UI.Instance.UpdateScoreText("TimeText", (int)timeElapsed, "Time Elapsed");
@@ -147,10 +163,10 @@ public class SignalmanManager : MonoBehaviour
     /// </summary>
     public void FindSignalDirection()
     {
-        if (currentTargetIndex >= targets.Length || loadPos == null) return;
+        if (currentTargetIndex >= currentTargets.Length || loadPos == null) return;
 
         // Calculate the difference between the load's position and the current target area's position
-        Vector3 diff = targets[currentTargetIndex].transform.position - loadPos.position;
+        Vector3 diff = currentTargets[currentTargetIndex].transform.position - loadPos.position;
         string wanted = ComputeSignal(diff);
 
         if (wanted == currentSignal)
@@ -172,7 +188,7 @@ public class SignalmanManager : MonoBehaviour
         }
 
         signalmanSignal.text = currentSignal;
-        if (signalSprites.TryGetValue(currentSignal, out var sp))
+        if (signalSprites.TryGetValue(signalDecipher, out var sp))
             signalImage.sprite = sp;
         signalImage.preserveAspect = true;
     }
@@ -188,7 +204,7 @@ public class SignalmanManager : MonoBehaviour
         const float tolerance = .5f;
 
         // If the crane is at the first or last target area, return "Up" or "Down" respectively
-        if (currentTargetIndex == 0 || currentTargetIndex == targets.Length - 1) return diff.y > 0 ? "Up" : "Down";
+        if (currentTargetIndex == 0 || currentTargetIndex == targets.Length - 1) return diff.y > 0 ? "HoistUp" : "HoistDown";
 
         // Check if x and z are within the tolerance
         bool xAligned = Mathf.Abs(diff.x) <= tolerance;
@@ -205,11 +221,11 @@ public class SignalmanManager : MonoBehaviour
             {
                 useX = true;
             }
-            return useX ? (diff.x > 0 ? "East" : "West")
-                        : (diff.z > 0 ? "North" : "South");
+            return useX ? (diff.x > 0 ? "TrolleyIn" : "TrolleyOut")
+                        : (diff.z > 0 ? "TravelToMe" : "TravelAwayFromMe");
         }
-
-        if (Mathf.Abs(diff.y) > tolerance) return diff.y > 0 ? "Up" : "Down";
+        if (xAligned && zAligned && !(Mathf.Abs(diff.y) > tolerance)) return "Stop";
+        if (Mathf.Abs(diff.y) > tolerance) return diff.y > 0 ? "HoistUp" : "HoistDown";
         return currentSignal; // If the load is aligned with the target area, return the current signal
     }
 
@@ -218,9 +234,7 @@ public class SignalmanManager : MonoBehaviour
     /// </summary>
     /// <param name="show"></param>
     public void ShowTarget(bool show)
-    {
-        currentTargets = craneSequence.isPracticeMode ? practiceTargets : targets;
-        var currentNavUI = craneSequence.isPracticeMode ? practiceNavUI : navUI;
+    {   
         practiceNavUI.SetActive(false);
         navUI.SetActive(false);
         currentNavUI.SetActive(true);
@@ -247,7 +261,7 @@ public class SignalmanManager : MonoBehaviour
     public void CheckSignal(string direction)
     {
         if (!craneSequence.hasOperationStarted) return;
-        if (direction != currentSignal) incorrectSignals++;
+        if (direction != signalDecipher) incorrectSignals++;
     }
 
     void loadLoaded(bool isLoading)

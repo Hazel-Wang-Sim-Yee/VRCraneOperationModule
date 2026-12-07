@@ -170,7 +170,7 @@ public class ColliderDetect : MonoBehaviour
 
             if (!craneSequence.isCraneMoving)
             {
-                bool settled = pivot == null || pivot.SwingAmount < 3f;
+                bool settled = pivot == null || pivot.SwingAmount < 1f;
                 if (settled)
                 {
                     Rigidbody rb = other.attachedRigidbody;
