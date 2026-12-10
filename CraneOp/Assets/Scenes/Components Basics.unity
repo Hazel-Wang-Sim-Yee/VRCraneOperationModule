@@ -11674,10 +11674,10 @@ ReflectionProbe:
   m_Enabled: 1
   serializedVersion: 2
   m_Type: 0
-  m_Mode: 1
+  m_Mode: 0
   m_RefreshMode: 0
   m_TimeSlicingMode: 0
-  m_Resolution: 128
+  m_Resolution: 16
   m_UpdateFrequency: 0
   m_BoxSize: {x: 40.2, y: 35.5, z: 138.73}
   m_BoxOffset: {x: 0, y: 0, z: 0}
