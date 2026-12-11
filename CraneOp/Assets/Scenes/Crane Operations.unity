@@ -31171,6 +31171,10 @@ PrefabInstance:
       propertyPath: m_UseGravity
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4951702765778436177, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 30b1eb2aa13698a429530eaa4090d697, type: 2}
     - target: {fileID: 5096421079492171991, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 2147483647
@@ -31231,6 +31235,10 @@ PrefabInstance:
       propertyPath: keepCurrentLength
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5991525164278772534, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 30b1eb2aa13698a429530eaa4090d697, type: 2}
     - target: {fileID: 6154429048001374017, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: craneSequence
       value: 

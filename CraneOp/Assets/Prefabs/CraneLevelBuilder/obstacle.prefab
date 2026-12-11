@@ -69,7 +69,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 6098301809156579643, guid: 85c052d299692eb46852af592a3b4c30, type: 3}
+  - {fileID: 2100000, guid: 57efdc5b58cf1c342a5ae3ce5ed68554, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -156,6 +156,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ColliderDetect
   collisions: 0
   craneSequence: {fileID: 0}
+  loadSelector: {fileID: 0}
+  pivot: {fileID: 0}
   insideColor: {fileID: 0}
   outsideColor: {fileID: 0}
 --- !u!1 &6541043425968383724
