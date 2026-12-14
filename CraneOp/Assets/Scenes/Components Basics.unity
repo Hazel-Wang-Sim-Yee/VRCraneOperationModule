@@ -3951,8 +3951,8 @@ MonoBehaviour:
     itemDescription: The big horizontal steel beam across the top. It holds the trolley and moves the whole crane forward and backward.
     category: 1
     images:
-    - {fileID: 21300000, guid: 5203b7137656f9843b0887a0cdc5d737, type: 3}
-    - {fileID: 21300000, guid: 3870070f090cff0418607d2bf4f454e6, type: 3}
+    - {fileID: 21300000, guid: 186b06aa09c1bcd48a48718b8fa6e2f0, type: 3}
+    - {fileID: 21300000, guid: 7c8323897fa1fce45b2d82e958d3cb05, type: 3}
     possibleDefects: []
     currentDefect: 
     defectImage: {fileID: 0}
@@ -7010,15 +7010,15 @@ MonoBehaviour:
     itemDescription: This is the safety latch for the hook.
     category: 0
     images:
-    - {fileID: 21300000, guid: b27dbdc176e17d046ad0196058dd583d, type: 3}
-    - {fileID: 21300000, guid: d1f706a689c73384abac55bb827cea66, type: 3}
+    - {fileID: 21300000, guid: 83a9f224c0b3a2449b944fa7aabb7d7b, type: 3}
+    - {fileID: 21300000, guid: de92da1fe330fb341b0fd39ba6ea34d5, type: 3}
     possibleDefects:
     - Safety latch is missing
     - Latch is bent and will not close
     - Latch spring is broken or loose
     - No defect (Safe to use)
     currentDefect: Latch spring is broken or loose
-    defectImage: {fileID: 21300000, guid: d1f706a689c73384abac55bb827cea66, type: 3}
+    defectImage: {fileID: 21300000, guid: de92da1fe330fb341b0fd39ba6ea34d5, type: 3}
     itemColliders:
     - {fileID: 1089957170}
     - {fileID: 1089957169}
@@ -7240,7 +7240,7 @@ Transform:
   m_GameObject: {fileID: 1127437684}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -0, z: 1.5}
+  m_LocalPosition: {x: 0, y: -0, z: 2.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7452,16 +7452,17 @@ MonoBehaviour:
     itemDescription: These are the ropes attached to the hook block and the trolley.
     category: 0
     images:
-    - {fileID: 21300000, guid: d1f706a689c73384abac55bb827cea66, type: 3}
-    - {fileID: 21300000, guid: 3c124829f42f2fb4eb146d2d41328e6b, type: 3}
-    - {fileID: 21300000, guid: 9f83f55ebac07384fa430280c1ca0c0c, type: 3}
+    - {fileID: 21300000, guid: d44fa3469e082a24793c250fc71db04b, type: 3}
+    - {fileID: 21300000, guid: 128903a77600e17449a599030efc7255, type: 3}
+    - {fileID: 21300000, guid: d0d2bdb0a0684f942add8e50d33361d9, type: 3}
+    - {fileID: 21300000, guid: 0692c7a8c6f2b2d48bb0bbe08310403a, type: 3}
     possibleDefects:
     - Rope is twisted or kinked
     - Wrong color code or expired inspection tag
     - Broken or frayed wire strands
     - No defect (Safe to use)
-    currentDefect: No defect (Safe to use)
-    defectImage: {fileID: 21300000, guid: bc2c1e2ccb035c540a33e7d7bf8a92eb, type: 3}
+    currentDefect: Rope is twisted or kinked
+    defectImage: {fileID: 21300000, guid: 1e6406d12ee92dd4795e88a9f66eb91c, type: 3}
     itemColliders:
     - {fileID: 1159572791}
     arrowLoc: {fileID: 879371814}
@@ -7667,15 +7668,15 @@ MonoBehaviour:
     itemDescription: The handheld remote used to move the crane. The big Red Button is the Emergency Stop - press it to cut power right away. The Green Button is the Start - press it to begin operations.
     category: 0
     images:
-    - {fileID: 21300000, guid: 99c66eafcfd6af24b80c55f46e547cd6, type: 3}
-    - {fileID: 21300000, guid: b4b646ce592ee784582dad5e91341f27, type: 3}
+    - {fileID: 21300000, guid: e0d04ee86e903a74b80a13ee0244aad9, type: 3}
+    - {fileID: 21300000, guid: 6f73b2177f5a721448d53d0b36008d5b, type: 3}
     possibleDefects:
     - Red Emergency Stop button is broken or stuck
     - Direction button is stuck or not working
     - Cracked remote body or torn cable
     - No defect (Safe to use)
     currentDefect: No defect (Safe to use)
-    defectImage: {fileID: 21300000, guid: e8ad02f69f537894891270116a102b10, type: 3}
+    defectImage: {fileID: 21300000, guid: e0d04ee86e903a74b80a13ee0244aad9, type: 3}
     itemColliders:
     - {fileID: 1210913198}
     - {fileID: 1210913196}
@@ -12203,16 +12204,15 @@ MonoBehaviour:
     itemDescription: This is the hook.
     category: 0
     images:
-    - {fileID: 21300000, guid: 3c4c348356068904e8bd5cd6ff6e16aa, type: 3}
-    - {fileID: 21300000, guid: 15d991c8f82131847be3548cf08e39cc, type: 3}
-    - {fileID: 21300000, guid: 5203b7137656f9843b0887a0cdc5d737, type: 3}
+    - {fileID: 21300000, guid: 83a9f224c0b3a2449b944fa7aabb7d7b, type: 3}
+    - {fileID: 21300000, guid: de92da1fe330fb341b0fd39ba6ea34d5, type: 3}
     possibleDefects:
     - Hook is bent or stretched open
     - Crack or dent on the hook
     - Heavy rust or worn hook tip
     - No defect (Safe to use)
     currentDefect: No defect (Safe to use)
-    defectImage: {fileID: 21300000, guid: 0c92518583821b24da8987cb1202c98f, type: 3}
+    defectImage: {fileID: 21300000, guid: 83a9f224c0b3a2449b944fa7aabb7d7b, type: 3}
     itemColliders:
     - {fileID: 1829457799}
     - {fileID: 1829457800}
@@ -12620,8 +12620,7 @@ MonoBehaviour:
     category: 0
     images:
     - {fileID: 21300000, guid: 3c4c348356068904e8bd5cd6ff6e16aa, type: 3}
-    - {fileID: 21300000, guid: 27b7d299614365e44930a7fcf7758159, type: 3}
-    - {fileID: 21300000, guid: 9f83f55ebac07384fa430280c1ca0c0c, type: 3}
+    - {fileID: 21300000, guid: ced9c29732033194e90e84770cf91cc8, type: 3}
     possibleDefects:
     - Rail is bent or cracked
     - End-stop bumper is missing

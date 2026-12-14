@@ -15,20 +15,11 @@ public class SignalmanManager : MonoBehaviour
     public static SignalmanManager Instance;
 
     [Header("Signalman Settings")]
+    [SerializeField] Transform trolley;
+    [SerializeField] Transform bridgeCenter;
+    string currentDirection;
     public string currentSignal = "";
-    public string signalDecipher => currentSignal switch
-    {
-        // How to add: Example HoistUpSlowly can be "HoistUpSlowly" => "Up"
-        "HoistUp"          => "Up",
-        "HoistDown"        => "Down",
-        "TrolleyIn"        => "East",
-        "TrolleyOut"       => "West",
-        "TravelToMe"       => "North",
-        "TravelAwayFromMe" => "South",
-        "Completed"        => "Completed",
-        "Stop"             => "Stop",
-        _                  => "No signal found" // Default
-    };
+    public string signalDecipher => currentSignal == "Completed" ? "Completed" : string.IsNullOrEmpty(currentDirection) ? "No signal found" : currentDirection;
     [SerializeField] TextMeshProUGUI signalText;
     Dictionary<string, Sprite> signalSprites = new Dictionary<string, Sprite>();
     public int incorrectSignals = 0;
@@ -39,6 +30,7 @@ public class SignalmanManager : MonoBehaviour
     public GameObject practiceNavUI;
     GameObject currentNavUI => craneSequence.isPracticeMode ? practiceNavUI : navUI;
     string pendingSignal;
+    string pendingDirection;
     float pendingSignalTimer;
     float signalStayTime = 0.2f; // Time in seconds to wait before updating the signalman signal
     
@@ -106,7 +98,7 @@ public class SignalmanManager : MonoBehaviour
         if (craneSequence.hasOperationCompleted) return; // Stop updating the time and incorrect signals if the operation is complete
         timeElapsed += Time.deltaTime;
         UI.Instance.UpdateScoreText("TimeText", (int)timeElapsed, "Time Elapsed");
-        UI.Instance.UpdateScoreText("IncorrectSignalsText", incorrectSignals, "Incorrect Signals");
+        UI.Instance.UpdateScoreText("IncorrectSignalsText", incorrectSignals, "Incorrect Travel Direction");
     }
     
     /// <summary>
@@ -149,7 +141,8 @@ public class SignalmanManager : MonoBehaviour
 
         // Calculate the difference between the load's position and the current target area's position
         Vector3 diff = currentTargets[currentTargetIndex].transform.position - loadPos.position;
-        string wanted = ComputeSignal(diff);
+        string wantedDir = ComputeSignal(diff);
+        string wanted = ToSignalName(wantedDir);
 
         if (wanted == currentSignal)
         {
@@ -160,12 +153,14 @@ public class SignalmanManager : MonoBehaviour
         {
             // If the wanted signal is different from the current signal and also different from the pending signal, set it as the new pending signal and start the timer.
             pendingSignal = wanted;
+            pendingDirection = wantedDir;
             pendingSignalTimer = Time.time; // Start the timer for the pending signal
         }
         else if (Time.time - pendingSignalTimer >= signalStayTime)
         {
             // If the pending signal has been held for the required time, update the current signal to the pending signal.
             currentSignal = wanted;
+            currentDirection = pendingDirection;
             pendingSignal = null;
         }
     }
@@ -187,7 +182,7 @@ public class SignalmanManager : MonoBehaviour
             if (Mathf.Abs(diff.y) < yTolerance)
                 return "Stop";
             else
-                return diff.y > 0 ? "HoistUp" : "HoistDown";
+                return diff.y > 0 ? "Up" : "Down";
         }
         // Check if x and z are within the tolerance
         bool xAligned = Mathf.Abs(diff.x) <= tolerance;
@@ -204,12 +199,12 @@ public class SignalmanManager : MonoBehaviour
             {
                 useX = true;
             }
-            return useX ? (diff.x > 0 ? "TrolleyIn" : "TrolleyOut")
-                        : (diff.z > 0 ? "TravelToMe" : "TravelAwayFromMe");
+            return useX ? (diff.x > 0 ? "East" : "West")
+                        : (diff.z > 0 ? "North" : "South");
         }
         if (xAligned && zAligned && !(Mathf.Abs(diff.y) > yTolerance)) return "Stop";
-        if (Mathf.Abs(diff.y) > yTolerance) return diff.y > 0 ? "HoistUp" : "HoistDown";
-        return currentSignal; // If the load is aligned with the target area, return the current signal
+        if (Mathf.Abs(diff.y) > yTolerance) return diff.y > 0 ? "Up" : "Down";
+        return currentDirection; // If the load is aligned with the target area, return the current signal
     }
 
     /// <summary>
@@ -236,6 +231,30 @@ public class SignalmanManager : MonoBehaviour
         }
     }
 
+
+    /// <summary>
+    /// Determine the signal name based on the button that is supposed to be pressed.
+    /// </summary>
+    /// <param name="dir"></param>
+    /// <returns></returns>
+    string ToSignalName(string dir)
+    {
+        switch (dir)
+        {
+            case "Up":    return "HoistUp";
+            case "Down":  return "HoistDown";
+            case "North": return "TravelToMe";        // the signalman is on the north side
+            case "South": return "TravelAwayFromMe";
+            case "East":
+            case "West":
+                bool trolleyEastOfCentre = trolley.position.x > bridgeCenter.position.x;
+                bool movingEast = dir == "East";
+                bool towardCentre = movingEast != trolleyEastOfCentre;
+                return towardCentre ? "TrolleyIn" : "TrolleyOut";
+            default:      return dir;                 // "Stop" and anything else
+        }
+    }
+
     /// <summary>
     /// Check if the crane movement direction is correct.
     /// If it is not, increment the incorrect signals counter.
@@ -256,7 +275,6 @@ public class SignalmanManager : MonoBehaviour
     {
         isLoadAttached = isLoading;
     }
-
     /// <summary>
     /// Update the signal text
     /// </summary>

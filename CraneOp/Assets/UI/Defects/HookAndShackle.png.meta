@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 99c66eafcfd6af24b80c55f46e547cd6
+guid: de92da1fe330fb341b0fd39ba6ea34d5
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5038035960820493894
-    second: Crane_Assets__1_-removebg-preview_0
+      213: 4269688291575195662
+    second: HookAndShackle_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -98,17 +98,30 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Crane_Assets__1_-removebg-preview_0
+      name: HookAndShackle_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 563
-        height: 443
+        width: 981
+        height: 358
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ab196ad7cfc451ab0800000000000000
-      internalID: -5038035960820493894
+      spriteID: e08ebf021eaf04b30800000000000000
+      internalID: 4269688291575195662
       vertices: []
       indices: 
       edges: []

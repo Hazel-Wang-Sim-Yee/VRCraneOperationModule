@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: b4b646ce592ee784582dad5e91341f27
+guid: bc647de302479174c9d556bfdc4a467f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3911251754709293591
-    second: Crane Assets (1)_0
+      213: -5031190071864857304
+    second: Screenshot 2026-12-11 154024_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -98,17 +98,30 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Crane Assets (1)_0
+      name: Screenshot 2026-12-11 154024_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 695
-        height: 547
+        width: 414
+        height: 237
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 71a129a8fbe874630800000000000000
-      internalID: 3911251754709293591
+      spriteID: 82de509394f9d2ab0800000000000000
+      internalID: -5031190071864857304
       vertices: []
       indices: 
       edges: []
