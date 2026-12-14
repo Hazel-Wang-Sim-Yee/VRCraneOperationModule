@@ -82,7 +82,7 @@ public class CraneHoistMove : MonoBehaviour
         loadPos.z = trolley.position.z;
         if (loadHookSettings.load != null)
         {
-            loadPos.y = GameObject.Find("LoadTop").transform.position.y; // Keep the load's y position constant
+            loadPos.y = GameObject.Find("LoadBottom").transform.position.y; // Keep the load's y position constant
         }
         loadPosition.position = loadPos;
     }

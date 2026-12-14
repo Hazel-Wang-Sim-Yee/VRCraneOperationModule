@@ -215,7 +215,7 @@ public class LoadSelector : MonoBehaviour
         GameObject.Find("HoistUp").transform.localPosition = new Vector3(0, details.hoistUpY, 0);
 
         // Adjust the rope lengths to match the current load
-        List<CraneRope> ropes = new List<CraneRope>(FindObjectsOfType<CraneRope>());
+        List<CraneRope> ropes = new List<CraneRope>(FindObjectsByType<CraneRope>());
         foreach (CraneRope rope in ropes)
         {
             rope.ropeLength = details.startingRopeLength;
@@ -233,20 +233,6 @@ public class LoadSelector : MonoBehaviour
         else
         {
             Debug.LogWarning("LoadSocket not found in the scene.");
-        }
-
-        // Adjust the target positions to match the current load
-        for (int i = 0; i < SignalmanManager.Instance.targets.Length-1; i++)
-        {
-            Vector3 targetPos = SignalmanManager.Instance.targets[i].transform.localPosition;
-            targetPos.y = details.targetsYPos;
-            SignalmanManager.Instance.targets[i].transform.localPosition = targetPos;
-        }
-        for (int i = 0; i < SignalmanManager.Instance.practiceTargets.Length-1; i++)
-        {
-            Vector3 targetPos = SignalmanManager.Instance.practiceTargets[i].transform.localPosition;
-            targetPos.y = details.targetsYPos;
-            SignalmanManager.Instance.practiceTargets[i].transform.localPosition = targetPos;
         }
 
         // Adjust the line renderer positions to match the current load
@@ -283,6 +269,8 @@ public class LoadSelector : MonoBehaviour
             b.interactable = false;
         yield return new WaitForSeconds(1f);
 
+        // Wait for load before setting targets
+        SignalmanManager.Instance.currentTargets[SignalmanManager.Instance.currentTargetIndex].SetActive(true);
         if (disables != null && disables.Count != 0)
         {
             foreach (GameObject obj in disables)
@@ -315,7 +303,7 @@ public class LoadSelector : MonoBehaviour
             {
                 Debug.LogWarning("InstructionCanvas not found in the scene.");
             }
-        UI.Instance.UpdateFeedbackText("Section complete. Please proceed to crane operations.");
+        UI.Instance.UpdateFeedbackText($"{details.loadName} has beeen selected successfully!");
         }
     }
 

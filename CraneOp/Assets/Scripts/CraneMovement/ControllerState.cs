@@ -6,17 +6,21 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
+using UnityEngine.EventSystems;
 
-public class ControllerState : MonoBehaviour
+public class ControllerState : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
     [Header("Colour")]
     [SerializeField] Color activeColor;
     [SerializeField] Color inactiveColor;
 
     [Header("Button Settings")]
+    [SerializeField] Button button;
     public bool isButtonPressed = false;
     private string buttonName;
     [SerializeField] List<ControllerState> otherButtonStates;
+
+    [Header("Audio Settings")]
     [SerializeField] AudioClip craneMoveAudio;
     [SerializeField] AudioSource audioSource;
 
@@ -30,55 +34,59 @@ public class ControllerState : MonoBehaviour
         craneHoistMove = FindAnyObjectByType<CraneHoistMove>();
         Events.Instance.onStopMovement += ResetState;
         buttonName = gameObject.name;
+        if (button == null) button = GetComponent<Button>();
     }
     
     /// <summary>
-    /// Toggles the state of the button when it is pressed.
-    /// If the button is pressed, it disables other buttons to prevent multiple movements at once.
-    /// If the button is released, it re-enables the other buttons. It also updates the button color based on its state.
+    /// Triggered when the player holds down a button.
+    /// It checks if there are any other active holding buttons. If there isn't it find invoke the respective button based on its name.
+    /// Update the button colour, set the craneSequence moving state and check if the trainee held down the correct button.
+    /// Plays the crane moving sound effects.
     /// </summary>
-    public void ToggleButtonState()
+    /// <param name="e"></param>
+    public void OnPointerDown(PointerEventData e)
     {
         foreach (ControllerState state in otherButtonStates)
             if (state.isButtonPressed)
                 return;
-        
-        isButtonPressed = !isButtonPressed;
-
-        if (isButtonPressed)
+        if (isButtonPressed || !button.interactable) return;
+        isButtonPressed = true;
+        switch (buttonName)
         {
-            switch (buttonName)
-            {
-                case "East":  Events.Instance.MoveEast();  break;   // use your real Events method names
-                case "West": Events.Instance.MoveWest(); break;
-                case "North": Events.Instance.MoveNorth(); break;
-                case "South":  Events.Instance.MoveSouth();  break;
-                case "Up":    Events.Instance.HoistUp();   break;
-                case "Down":  Events.Instance.HoistDown(); break;
-            }
-            
-            UpdateButtonColor();
-            craneSequence.SetCraneMovingState(true);
-            SignalmanManager.Instance.CheckSignal(buttonName);
-
-            if (audioSource.clip != null)
-            {
-                audioSource.Stop();
-                audioSource.clip = null;
-            }
-            audioSource.clip = craneMoveAudio;
-            audioSource.Play();
+            case "East":  Events.Instance.MoveEast();  break;
+            case "West": Events.Instance.MoveWest(); break;
+            case "North": Events.Instance.MoveNorth(); break;
+            case "South":  Events.Instance.MoveSouth();  break;
+            case "Up":    Events.Instance.HoistUp();   break;
+            case "Down":  Events.Instance.HoistDown(); break;
         }
-        else if (isButtonPressed == false)
+            
+        UpdateButtonColor();
+        craneSequence.SetCraneMovingState(true);
+        SignalmanManager.Instance.CheckSignal(buttonName);
+
+        if (audioSource.clip != null)
         {
-            Events.Instance.StopMovement();
-            UpdateButtonColor();
-            craneSequence.SetCraneMovingState(false);
             audioSource.Stop();
             audioSource.clip = null;
         }
-        else
-            Debug.LogError("isButtonPressed has an invalid state.");
+        audioSource.clip = craneMoveAudio;
+        audioSource.Play();
+    }
+
+    /// <summary>
+    /// Check if the button is being held. If it is, reset everything when they release the button.
+    /// </summary>
+    /// <param name="e"></param>
+    public void OnPointerUp(PointerEventData e)
+    {
+        if (!isButtonPressed) return;
+        isButtonPressed = false;
+        Events.Instance.StopMovement();
+        UpdateButtonColor();
+        craneSequence.SetCraneMovingState(false);
+        audioSource.Stop();
+        audioSource.clip = null;
     }
 
     /// <summary>
@@ -96,11 +104,16 @@ public class ControllerState : MonoBehaviour
         image.color = isButtonPressed ? activeColor : inactiveColor;
     }
 
+    /// <summary>
+    /// Reset the state of the button.
+    /// Reset the bool, stop playing the movement sfx, update the button colour and reset the moving state in craneSequence.
+    /// </summary>
     void ResetState()
     {
         isButtonPressed = false;
         GetComponent<Image>().color = inactiveColor;
         audioSource.clip = null;
         audioSource.Stop();
+        craneSequence.SetCraneMovingState(false);
     }
 }

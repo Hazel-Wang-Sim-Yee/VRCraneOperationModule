@@ -21,7 +21,6 @@ public class ItemFinderManager : MonoBehaviour
     // Add all the items trainne has to find in the inspector
     public GameObject[] itemsToFind;
     public int currentItemIndex = 0;
-    public Button findButton;
     public Canvas itemInspectionCanvas;
     public GameObject[] inspectionPages;
     public TextMeshProUGUI itemNameText;
@@ -41,16 +40,14 @@ public class ItemFinderManager : MonoBehaviour
         public List<string> possibleDefects;
         public string currentDefect;
         public Sprite defectImage;
-        public List<Collider> itemTriggerColliders;
+        public List<Collider> itemColliders;
+        // Manaual Setting
         public Transform arrowLoc;
         public Transform arrowLoc2;
+        public Transform panelSpawnPt;
     }
     [SerializeField] List<GameObject> questionEnablers;
     [SerializeField] List<GameObject> questionDisablers;
-
-    [Header("Arrow Settings")]
-    [SerializeField] float arrowLength;
-    [SerializeField] float arrowPosition1;
 
     [Header("Highlight Settings")]
     public Material highlightMaterial;
@@ -60,9 +57,7 @@ public class ItemFinderManager : MonoBehaviour
     [SerializeField] Image defectImage;
 
     [Header("Player Settings")]
-    [SerializeField] GameObject player;
     [SerializeField] LineRenderer lineRenderer;
-    [SerializeField] float canvasOffset;
 
     void Awake()
     {
@@ -75,11 +70,10 @@ public class ItemFinderManager : MonoBehaviour
         for (int i = 0; i < itemsToFind.Length; i++)
         {
             itemsToFind[i].GetComponent<ItemFinder>().enabled = false;
-            foreach (Collider collider in itemsToFind[i].GetComponent<ItemFinder>().data.itemTriggerColliders)
+            foreach (Collider collider in itemsToFind[i].GetComponent<ItemFinder>().data.itemColliders)
                 if (collider != null)
                     collider.enabled = false;
         }
-        findButton.gameObject.SetActive(false);
         
         if (itemsToFind.Length == 0)
             Debug.LogWarning("No items to find!");
@@ -102,9 +96,7 @@ public class ItemFinderManager : MonoBehaviour
     {
         StopAllCoroutines(); // Stop any existing coroutines to prevent conflicts
 
-        // Check if the player and line renderer are assigned
-        if (player == null)
-            Debug.LogError("Player object not found. Please assign the player object in the inspector.");
+        // Check if line renderer is assigned
         if (lineRenderer == null)
             Debug.LogError("LineRenderer component not found. Please assign the LineRenderer component in the inspector.");
     }
@@ -215,6 +207,7 @@ public class ItemFinderManager : MonoBehaviour
         
         LoadQuestions();
     }
+
     /// <summary>
     /// Loads the defects for the current item into the defect buttons in the UI
     /// </summary>
@@ -313,10 +306,17 @@ public class ItemFinderManager : MonoBehaviour
         }
     }
 
-    public void SpawnCanvas()
+    /// <summary>
+    /// Spawn the inspection canvas at a designated spawn location
+    /// </summary>
+    /// <param name="panelPoint"></param>
+    public void SpawnCanvas(Transform panelPoint)
     {
-        Vector3 canvasPos = player.transform.position;
-        canvasPos += new Vector3(0, 0, canvasOffset);
-        itemInspectionCanvas.transform.position = canvasPos;
+        itemInspectionCanvas.transform.position = panelPoint.position;
+
+        // Turn to face the player, horizontal only
+        Vector3 toPlayer = Camera.main.transform.position - panelPoint.position;
+        toPlayer.y = 0;
+        itemInspectionCanvas.transform.rotation = Quaternion.LookRotation(-toPlayer);
     }
 }

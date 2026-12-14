@@ -16,7 +16,7 @@ public class LoadHookSettings : MonoBehaviour
 {
     [Header("References (auto-found by name if left empty)")]
     [SerializeField] Rigidbody hookBody;   // the HOOK's Rigidbody, not the socket's
-    [SerializeField] Transform loadPos;
+    public Transform loadPos;
     public GameObject load;
     public XRGrabInteractable shackle;
     [Tooltip("Parent of the hook, socket and all rope segments. Their colliders are ignored by the load while attached.")]

@@ -44,7 +44,7 @@ public class CraneLoad : MonoBehaviour
 
     [Header("Line Renderer (auto found if left empty)")]
     [SerializeField] LineRenderer lineRenderer;
-    bool drawLine = false; // Flag to indicate whether to draw the line to the target area
+    [SerializeField] bool drawLine = false; // Flag to indicate whether to draw the line to the target area
 
     [Header("UI Settings")]
     [Tooltip("The image to display load information (e.g., weight, type).")]
@@ -65,26 +65,18 @@ public class CraneLoad : MonoBehaviour
 
     void OnEnable()
     {
-        /*Events.Instance.onLoadLoaded += OnLoadLoaded;
-        Events.Instance.onLoadUnloaded += OnLoadUnloaded;*/
         if (craneSequence == null) craneSequence = FindAnyObjectByType<CraneSequence>();
     }
 
     void Start()
     {
-        if (loadInfoImage != null)
+        /*if (loadInfoImage != null)
             loadInfoImage.GetComponentInChildren<TextMeshProUGUI>().text = $"Type: {loadType}\nWeight: {mass * massMultiplier:0.#} kg";
         if (lineRenderer == null)
         {
             lineRenderer = GetComponent<LineRenderer>();
             if (lineRenderer == null)
                 Debug.LogWarning("LineRenderer component not found on the load. Please add a LineRenderer component to visualize the line to the target.");
-        }
-        if (loadHookSettings == null)
-        {
-            loadHookSettings = FindAnyObjectByType<LoadHookSettings>();
-            if (loadHookSettings == null)
-                Debug.LogError("LoadHookSettings script not found in the scene. Please ensure it is attached to a GameObject.");
         }
 
         if (loadInfoCanvas == null) Debug.LogError("loadInfoCanvas not found.");
@@ -95,19 +87,25 @@ public class CraneLoad : MonoBehaviour
                 loadMaterials[i] = loadRenderers[i].sharedMaterials;
             else
                 Debug.LogWarning("Renderer at index " + i + " is not assigned in the inspector.");
-        }
+        }*/
 
+        if (loadHookSettings == null)
+        {
+            loadHookSettings = FindAnyObjectByType<LoadHookSettings>();
+            if (loadHookSettings == null)
+                Debug.LogError("LoadHookSettings script not found in the scene. Please ensure it is attached to a GameObject.");
+        }
         previousOperationStarted = craneSequence.hasOperationStarted;
     }
 
     void LateUpdate()
     {
         // Only call LoadUnloadToggles when hasOperationStarted changes
-        if (craneSequence.hasOperationStarted != previousOperationStarted)
+        /*if (craneSequence.hasOperationStarted != previousOperationStarted)
         {
             LoadUnloadToggles(craneSequence.hasOperationStarted);
             previousOperationStarted = craneSequence.hasOperationStarted;
-        }
+        }*/
         if (loadHookSettings.load == this.gameObject)
         {
             if (craneSequence.isTogglingMode)
@@ -115,13 +113,10 @@ public class CraneLoad : MonoBehaviour
                 DrawLineToTarget(transform.position);
                 return;
             }
-            if (SignalmanManager.Instance.currentTargetIndex < SignalmanManager.Instance.targets.Length)
+            if (SignalmanManager.Instance.currentTargetIndex < SignalmanManager.Instance.currentTargets.Length)
             {
                 if (drawLine && lineRenderer != null)
-                    if (craneSequence.isPracticeMode)
-                        DrawLineToTarget(SignalmanManager.Instance.practiceTargets[SignalmanManager.Instance.currentTargetIndex].transform.position);
-                    else
-                        DrawLineToTarget(SignalmanManager.Instance.targets[SignalmanManager.Instance.currentTargetIndex].transform.position);
+                    DrawLineToTarget(SignalmanManager.Instance.currentTargets[SignalmanManager.Instance.currentTargetIndex].transform.position);
                 else if (!drawLine && lineRenderer != null)
                     lineRenderer.positionCount = 0; // Clear the line when not drawing
             } else 
@@ -184,7 +179,7 @@ public class CraneLoad : MonoBehaviour
     {
         if (lineRenderer == null) return;
         lineRenderer.positionCount = 2;
-        lineRenderer.SetPosition(0, transform.position);
+        lineRenderer.SetPosition(0, loadHookSettings.loadPos.transform.position);
         lineRenderer.SetPosition(1, target);
     }
 
