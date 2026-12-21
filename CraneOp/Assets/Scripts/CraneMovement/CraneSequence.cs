@@ -162,7 +162,7 @@ public class CraneSequence : MonoBehaviour
 
         if (isPracticeMode) return;
         UI.Instance.UpdateScoreText("CollisionStat", FindAnyObjectByType<CollisionManager>().totalCollisions, "Total Collisions");
-        UI.Instance.UpdateScoreText("WrongSignalStat", SignalmanManager.Instance.incorrectSignals, "Wrong Signals");
+        UI.Instance.UpdateScoreText("WrongSignalStat", SignalmanManager.Instance.incorrectSignals, "Incorrect Travel Direction");
         UI.Instance.UpdateScoreText("AccuracyStat", (int)travelAccuracy, "Accuracy");
 
         CSVWriter.Instance.AddEntry(employeeId, employeeName, SignalmanManager.Instance.timeElapsed, FindAnyObjectByType<CollisionManager>().totalCollisions, SignalmanManager.Instance.incorrectSignals, travelAccuracy);

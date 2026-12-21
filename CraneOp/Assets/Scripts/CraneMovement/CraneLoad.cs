@@ -70,6 +70,7 @@ public class CraneLoad : MonoBehaviour
 
     void Start()
     {
+        // Uncomment this section if you wish to re-add the centre of gravity
         /*if (loadInfoImage != null)
             loadInfoImage.GetComponentInChildren<TextMeshProUGUI>().text = $"Type: {loadType}\nWeight: {mass * massMultiplier:0.#} kg";
         if (lineRenderer == null)
@@ -100,12 +101,6 @@ public class CraneLoad : MonoBehaviour
 
     void LateUpdate()
     {
-        // Only call LoadUnloadToggles when hasOperationStarted changes
-        /*if (craneSequence.hasOperationStarted != previousOperationStarted)
-        {
-            LoadUnloadToggles(craneSequence.hasOperationStarted);
-            previousOperationStarted = craneSequence.hasOperationStarted;
-        }*/
         if (loadHookSettings.load == this.gameObject)
         {
             if (craneSequence.isTogglingMode)
