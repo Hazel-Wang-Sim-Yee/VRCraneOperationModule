@@ -18,10 +18,6 @@ public class LoadSelector : MonoBehaviour
     [Header("UI References")]
     [SerializeField] List<Button> loadOptions;
     [SerializeField] TextMeshProUGUI selectedOptionText;
-    [SerializeField] TextMeshProUGUI gearSelectionText;
-    [SerializeField] List<GameObject> requiredGearObjects;
-    [SerializeField] List<Image> requiredGearImages;
-    [SerializeField] List<TextMeshProUGUI> requiredGearNames;
     [SerializeField] Sprite defaultButtonSprite;
     [SerializeField] Sprite selectedButtonSprite;
 
@@ -32,7 +28,6 @@ public class LoadSelector : MonoBehaviour
     {
         public string loadName;
         public GameObject loadPrefab;
-        public List<Sprite> gearSprites;
         public List<string> gearNames;
         public float hoistDownY;
         public float hoistUpY;
@@ -48,7 +43,6 @@ public class LoadSelector : MonoBehaviour
     [Tooltip("Put all the gears here")]
     [SerializeField] List<XRGrabInteractable> allGears;
     [SerializeField] Transform loadSpawnPos;
-    //XRGrabInteractable rejectedGear;
     [SerializeField] GameObject currentSpawnedLoad;
     public Material highlightMaterial;
 
@@ -68,22 +62,14 @@ public class LoadSelector : MonoBehaviour
         if (craneSequence == null) craneSequence = FindAnyObjectByType<CraneSequence>();
         if (loadOptions == null || loadOptions.Count == 0) Debug.LogError("Please assign load options");
         if (selectedOptionText == null) Debug.LogWarning("Select Option Text is null. Please assign it in the inspector.");
-        if (gearSelectionText == null) Debug.LogWarning("Gear Select Text is null. Please assign it in the inspector.");
-        if (requiredGearImages == null || requiredGearImages.Count == 0) Debug.LogWarning("Gear images array is null. Please add images in the inspector");
-        if (requiredGearNames == null || requiredGearNames.Count == 0) Debug.LogWarning("Gear names array is null. Please add names in the inspector.");
-        if (requiredGearObjects == null || requiredGearObjects.Count == 0) Debug.LogWarning("Please assign the gameobjects of gear images and gear names.");
-        else
-        {
-            foreach (GameObject obj in requiredGearObjects) obj.SetActive(false);
-        }
+
         foreach (LoadDetails load in allLoads)
         {
             if (load.loadName == "") Debug.LogWarning("Give the load a name.");
             if (load.loadPrefab == null) Debug.LogWarning($"{load.loadName} prefab doesn't exist");
-            if (load.gearSprites == null || load.gearSprites.Count == 0) Debug.LogWarning($"Assign gears for the {load.loadName}.");
             if (load.gearNames == null || load.gearNames.Count == 0) Debug.LogWarning("Name the gears.");
         }
-        if (selectedOptionText != null) selectedOptionText.text = "Select a load.";
+
         if (gearsToCheck == null) gearsToCheck = new List<string>();
     }
 
@@ -111,7 +97,6 @@ public class LoadSelector : MonoBehaviour
                     b.GetComponent<Image>().sprite = selectedButtonSprite;
             }
 
-            gearSelectionText.gameObject.SetActive(false);
             LoadReqGears(optionName);
         }
         else if (currentSelectedOption == optionName)
@@ -125,12 +110,10 @@ public class LoadSelector : MonoBehaviour
                     b.GetComponent<Image>().sprite = defaultButtonSprite;
             }
 
-            gearSelectionText.gameObject.SetActive(true);
-            foreach(GameObject obj in requiredGearObjects) obj.SetActive(false);
             foreach(var gear in allGears)
             {
                 GearSettings settings = gear.GetComponent<GearSettings>();
-                if (settings == null) Debug.Log("Gear Settings now found", this);
+                if (settings == null) Debug.Log("Gear Settings not found", this);
                 settings.HighlightUnhighlight(false);
             }                
             gearsToCheck.Clear();
@@ -163,19 +146,14 @@ public class LoadSelector : MonoBehaviour
     void LoadReqGears(string optionName)
     {
         // hide everything first
-        foreach(GameObject obj in requiredGearObjects) obj.SetActive(false);
         LoadDetails details = GetLoad(optionName);
         if (details == null) return;
 
-        int count = Mathf.Min(details.gearSprites.Count, details.gearNames.Count, requiredGearImages.Count, requiredGearNames.Count, requiredGearObjects.Count);
+        int count = details.gearNames.Count;
 
         // Updates the required gear lists and UIs
         for (int i = 0; i < count; i++)
         {
-            requiredGearObjects[i].SetActive(true);
-            requiredGearImages[i].sprite = details.gearSprites[i];
-            requiredGearImages[i].preserveAspect = true;
-            requiredGearNames[i].text = details.gearNames[i];
             gearsToCheck.Add(details.gearNames[i]);
         }
 
@@ -184,13 +162,13 @@ public class LoadSelector : MonoBehaviour
             if (gearsToCheck.Contains(gear.name))
             {
                 GearSettings settings = gear.GetComponent<GearSettings>();
-                if (settings == null) Debug.Log("Gear Settings now found", this);
+                if (settings == null) Debug.Log("Gear Settings not found", this);
                 settings.HighlightUnhighlight(true);
             }
             else
             {
                 GearSettings settings = gear.GetComponent<GearSettings>();
-                if (settings == null) Debug.Log("Gear Settings now found", this);
+                if (settings == null) Debug.Log("Gear Settings not found", this);
                 settings.HighlightUnhighlight(false);
             }
         }
@@ -215,7 +193,7 @@ public class LoadSelector : MonoBehaviour
         GameObject.Find("HoistUp").transform.localPosition = new Vector3(0, details.hoistUpY, 0);
 
         // Adjust the rope lengths to match the current load
-        List<CraneRope> ropes = new List<CraneRope>(FindObjectsOfType<CraneRope>());
+        List<CraneRope> ropes = new List<CraneRope>(FindObjectsByType<CraneRope>());
         foreach (CraneRope rope in ropes)
         {
             rope.ropeLength = details.startingRopeLength;
@@ -233,20 +211,6 @@ public class LoadSelector : MonoBehaviour
         else
         {
             Debug.LogWarning("LoadSocket not found in the scene.");
-        }
-
-        // Adjust the target positions to match the current load
-        for (int i = 0; i < SignalmanManager.Instance.targets.Length-1; i++)
-        {
-            Vector3 targetPos = SignalmanManager.Instance.targets[i].transform.localPosition;
-            targetPos.y = details.targetsYPos;
-            SignalmanManager.Instance.targets[i].transform.localPosition = targetPos;
-        }
-        for (int i = 0; i < SignalmanManager.Instance.practiceTargets.Length-1; i++)
-        {
-            Vector3 targetPos = SignalmanManager.Instance.practiceTargets[i].transform.localPosition;
-            targetPos.y = details.targetsYPos;
-            SignalmanManager.Instance.practiceTargets[i].transform.localPosition = targetPos;
         }
 
         // Adjust the line renderer positions to match the current load
@@ -283,6 +247,8 @@ public class LoadSelector : MonoBehaviour
             b.interactable = false;
         yield return new WaitForSeconds(1f);
 
+        // Wait for load before setting targets
+        SignalmanManager.Instance.currentTargets[SignalmanManager.Instance.currentTargetIndex].SetActive(true);
         if (disables != null && disables.Count != 0)
         {
             foreach (GameObject obj in disables)
@@ -315,7 +281,7 @@ public class LoadSelector : MonoBehaviour
             {
                 Debug.LogWarning("InstructionCanvas not found in the scene.");
             }
-        UI.Instance.UpdateFeedbackText("Section complete. Please proceed to crane operations.");
+        UI.Instance.UpdateFeedbackText($"{details.loadName} has beeen selected successfully!");
         }
     }
 

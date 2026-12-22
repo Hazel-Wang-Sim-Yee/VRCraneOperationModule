@@ -9,6 +9,7 @@ using System.IO;
 using System.Collections;
 using System.Collections.Generic;
 using System;
+using TMPro;
 
 public class CSVWriter : MonoBehaviour
 {
@@ -34,6 +35,10 @@ public class CSVWriter : MonoBehaviour
 
     public static CSVWriter Instance {get; private set;}
 
+    // TEST
+    [Header("TESTING")]
+    [SerializeField] TextMeshProUGUI dataSaveText;
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -43,6 +48,9 @@ public class CSVWriter : MonoBehaviour
         }
         Instance = this;
         DontDestroyOnLoad(gameObject);
+
+        // TEST
+        //AddEntry("0123", "TestEmployee", 10, 1, 1, 90);
     }
 
     /// <summary>
@@ -58,7 +66,7 @@ public class CSVWriter : MonoBehaviour
         using (var tw = new StreamWriter(path, true))   // true = append
         {
             // Check if the file with the same name exists. If it is, don't add another header
-            if (!exists) tw.WriteLine("Employee Id,Employee Name,Time Completed,Duration,Collisions Made,Incorrect Signals,Travel Accuracy");
+            if (!exists) tw.WriteLine("Employee Id,Employee Name,Time Completed,Duration,Collisions Made,Incorrect Travel Direction,Travel Accuracy");
             
             string Csv(string s) => $"\"{s.Replace("\"", "\"\"")}\"";
             string CsvText(string s) => $"=\"{s}\"";
@@ -72,6 +80,9 @@ public class CSVWriter : MonoBehaviour
         }
 
         allPlayersData.player.Clear(); //Remove all entries already added into the excel
+
+        // TEST (see where the file saved to)
+        // dataSaveText.text = $"saved to: {path}";
     }
 
     /// <summary>

@@ -82,7 +82,7 @@ public class CraneHoistMove : MonoBehaviour
         loadPos.z = trolley.position.z;
         if (loadHookSettings.load != null)
         {
-            loadPos.y = GameObject.Find("LoadTop").transform.position.y; // Keep the load's y position constant
+            loadPos.y = GameObject.Find("LoadBottom").transform.position.y; // Keep the load's y position constant
         }
         loadPosition.position = loadPos;
     }
@@ -131,6 +131,11 @@ public class CraneHoistMove : MonoBehaviour
             StopMovement();
         }
     }
+
+    /// <summary>
+    /// Moves the crane to the specified direction.
+    /// </summary>
+    /// <param name="direction"></param>
     void MoveToTarget(Direction direction)
     {
         // Get the current position of the crane hoist
@@ -166,6 +171,8 @@ public class CraneHoistMove : MonoBehaviour
         targetPosition = destination;
         isMoving = true;
     }
+
+    // Methods to move the crane in specific directions
     public void HoistUp()
     {
         if (upButton == null)

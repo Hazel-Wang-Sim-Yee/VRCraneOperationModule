@@ -7,6 +7,7 @@ using TMPro;
 using UnityEngine.UI;
 using System.Collections.Generic;
 using System.Collections;
+using System.Text.RegularExpressions;
 
 public class SignalmanManager : MonoBehaviour
 {
@@ -14,18 +15,12 @@ public class SignalmanManager : MonoBehaviour
     public static SignalmanManager Instance;
 
     [Header("Signalman Settings")]
-    [SerializeField] GameObject craneOpsUis;
-    public TextMeshProUGUI signalmanSignal;
+    [SerializeField] Transform trolley;
+    [SerializeField] Transform bridgeCenter;
+    string currentDirection;
     public string currentSignal = "";
-    [SerializeField] Image signalImage;
-    [System.Serializable]
-    public class SignalSprite
-    {
-        public string signal;   // must match currentSignal exactly: "Up", "East", ...
-        public Sprite sprite;
-    }
-
-    [SerializeField] List<SignalSprite> signalSpriteList;
+    public string signalDecipher => currentSignal == "Completed" ? "Completed" : string.IsNullOrEmpty(currentDirection) ? "No signal found" : currentDirection;
+    [SerializeField] TextMeshProUGUI signalText;
     Dictionary<string, Sprite> signalSprites = new Dictionary<string, Sprite>();
     public int incorrectSignals = 0;
     public int currentTargetIndex;
@@ -33,17 +28,19 @@ public class SignalmanManager : MonoBehaviour
     public GameObject[] practiceTargets;
     public GameObject navUI;
     public GameObject practiceNavUI;
+    GameObject currentNavUI => craneSequence.isPracticeMode ? practiceNavUI : navUI;
     string pendingSignal;
+    string pendingDirection;
     float pendingSignalTimer;
     float signalStayTime = 0.2f; // Time in seconds to wait before updating the signalman signal
     
     [Header("Script References")]
-    CraneSequence craneSequence;
+    public CraneSequence craneSequence;
 
     [Header("Load Settings")]
     public bool isLoadAttached = false;
     [SerializeField] Transform loadPos; // Position of the load to determine its relation to the target area
-    public GameObject[] currentTargets;
+    public GameObject[] currentTargets => craneSequence.isPracticeMode ? practiceTargets : targets;
 
     void Awake()
     {
@@ -72,7 +69,7 @@ public class SignalmanManager : MonoBehaviour
         currentTargetIndex = 0;
 
         // Ensure that there are target areas assigned in the inspector
-        if (targets.Length == 0)
+        if (targets.Length == 0 || practiceTargets.Length == 0)
         {
             Debug.LogError("No target areas assigned to the SignalmanManager. Please assign target areas in the inspector.");
             return;
@@ -82,31 +79,26 @@ public class SignalmanManager : MonoBehaviour
             target.GetComponent<Collider>().enabled = false; // Disable the colliders for all target areas initially
             target.SetActive(false);
         }
-
-        // Initialize the incorrect signals count in the UI
-        UI.Instance.UpdateScoreText("IncorrectSignalsText", incorrectSignals, "Incorrect Signals");
-        craneOpsUis.SetActive(false);
-        foreach (var s in signalSpriteList)
-            signalSprites[s.signal] = s.sprite;
     }
 
     void LateUpdate()
     {
-        if (craneSequence.hasOperationCompleted) return;
+        if (craneSequence.hasOperationCompleted || !craneSequence.startButtonPressed) return;
         if (craneSequence.isPracticeMode || craneSequence.isTogglingMode)
         {
-            craneOpsUis.SetActive(false);
+            if (craneSequence.isPracticeMode)
+                FindSignalDirection();
+            else
+                currentSignal = "Idle";
             return;
         }
         if (!craneSequence.hasOperationStarted) return;
-        if (craneOpsUis.activeSelf == false)
-            craneOpsUis.SetActive(true);
+
         FindSignalDirection();
-        targets[currentTargetIndex].SetActive(true); // Ensure the current target area is active
         if (craneSequence.hasOperationCompleted) return; // Stop updating the time and incorrect signals if the operation is complete
         timeElapsed += Time.deltaTime;
         UI.Instance.UpdateScoreText("TimeText", (int)timeElapsed, "Time Elapsed");
-        UI.Instance.UpdateScoreText("IncorrectSignalsText", incorrectSignals, "Incorrect Signals");
+        UI.Instance.UpdateScoreText("IncorrectSignalsText", incorrectSignals, "Incorrect Travel Direction");
     }
     
     /// <summary>
@@ -125,11 +117,9 @@ public class SignalmanManager : MonoBehaviour
                 // Unsubscribe from events as the sequence is complete
                 Events.Instance.onLoadLoaded -= OnLoadLoaded;
                 Events.Instance.onLoadUnloaded -= OnLoadUnloaded;
-                    
-                signalmanSignal.text = "Completed";
-                currentSignal = "Completed";
-                signalImage.sprite = signalSprites[currentSignal];
             }
+
+            currentSignal = "Completed";
 
             currentTargets[currentTargetIndex - 1].SetActive(false); // Hide the last target area
 
@@ -147,11 +137,12 @@ public class SignalmanManager : MonoBehaviour
     /// </summary>
     public void FindSignalDirection()
     {
-        if (currentTargetIndex >= targets.Length || loadPos == null) return;
+        if (currentTargetIndex >= currentTargets.Length || loadPos == null) return;
 
         // Calculate the difference between the load's position and the current target area's position
-        Vector3 diff = targets[currentTargetIndex].transform.position - loadPos.position;
-        string wanted = ComputeSignal(diff);
+        Vector3 diff = currentTargets[currentTargetIndex].transform.position - loadPos.position;
+        string wantedDir = ComputeSignal(diff);
+        string wanted = ToSignalName(wantedDir);
 
         if (wanted == currentSignal)
         {
@@ -162,19 +153,16 @@ public class SignalmanManager : MonoBehaviour
         {
             // If the wanted signal is different from the current signal and also different from the pending signal, set it as the new pending signal and start the timer.
             pendingSignal = wanted;
+            pendingDirection = wantedDir;
             pendingSignalTimer = Time.time; // Start the timer for the pending signal
         }
         else if (Time.time - pendingSignalTimer >= signalStayTime)
         {
             // If the pending signal has been held for the required time, update the current signal to the pending signal.
             currentSignal = wanted;
+            currentDirection = pendingDirection;
             pendingSignal = null;
         }
-
-        signalmanSignal.text = currentSignal;
-        if (signalSprites.TryGetValue(currentSignal, out var sp))
-            signalImage.sprite = sp;
-        signalImage.preserveAspect = true;
     }
 
     /// <summary>
@@ -186,10 +174,16 @@ public class SignalmanManager : MonoBehaviour
     {
         // To prevent quick switching of signals due to load swinging, set a tolerance (min distance)
         const float tolerance = .5f;
+        const float yTolerance = 0.05f;
 
         // If the crane is at the first or last target area, return "Up" or "Down" respectively
-        if (currentTargetIndex == 0 || currentTargetIndex == targets.Length - 1) return diff.y > 0 ? "Up" : "Down";
-
+        if (currentTargetIndex == 0 || currentTargetIndex == targets.Length - 1)
+        {
+            if (Mathf.Abs(diff.y) < yTolerance)
+                return "Stop";
+            else
+                return diff.y > 0 ? "Up" : "Down";
+        }
         // Check if x and z are within the tolerance
         bool xAligned = Mathf.Abs(diff.x) <= tolerance;
         bool zAligned = Mathf.Abs(diff.z) <= tolerance;
@@ -208,9 +202,9 @@ public class SignalmanManager : MonoBehaviour
             return useX ? (diff.x > 0 ? "East" : "West")
                         : (diff.z > 0 ? "North" : "South");
         }
-
-        if (Mathf.Abs(diff.y) > tolerance) return diff.y > 0 ? "Up" : "Down";
-        return currentSignal; // If the load is aligned with the target area, return the current signal
+        if (xAligned && zAligned && !(Mathf.Abs(diff.y) > yTolerance)) return "Stop";
+        if (Mathf.Abs(diff.y) > yTolerance) return diff.y > 0 ? "Up" : "Down";
+        return currentDirection; // If the load is aligned with the target area, return the current signal
     }
 
     /// <summary>
@@ -218,9 +212,7 @@ public class SignalmanManager : MonoBehaviour
     /// </summary>
     /// <param name="show"></param>
     public void ShowTarget(bool show)
-    {
-        currentTargets = craneSequence.isPracticeMode ? practiceTargets : targets;
-        var currentNavUI = craneSequence.isPracticeMode ? practiceNavUI : navUI;
+    {   
         practiceNavUI.SetActive(false);
         navUI.SetActive(false);
         currentNavUI.SetActive(true);
@@ -239,6 +231,30 @@ public class SignalmanManager : MonoBehaviour
         }
     }
 
+
+    /// <summary>
+    /// Determine the signal name based on the button that is supposed to be pressed.
+    /// </summary>
+    /// <param name="dir"></param>
+    /// <returns></returns>
+    string ToSignalName(string dir)
+    {
+        switch (dir)
+        {
+            case "Up":    return "HoistUp";
+            case "Down":  return "HoistDown";
+            case "North": return "TravelToMe";        // the signalman is on the north side
+            case "South": return "TravelAwayFromMe";
+            case "East":
+            case "West":
+                bool trolleyEastOfCentre = trolley.position.x > bridgeCenter.position.x;
+                bool movingEast = dir == "East";
+                bool towardCentre = movingEast != trolleyEastOfCentre;
+                return towardCentre ? "TrolleyIn" : "TrolleyOut";
+            default:      return dir;                 // "Stop" and anything else
+        }
+    }
+
     /// <summary>
     /// Check if the crane movement direction is correct.
     /// If it is not, increment the incorrect signals counter.
@@ -247,15 +263,26 @@ public class SignalmanManager : MonoBehaviour
     public void CheckSignal(string direction)
     {
         if (!craneSequence.hasOperationStarted) return;
-        if (direction != currentSignal) incorrectSignals++;
+        if (direction != signalDecipher) incorrectSignals++;
     }
 
+    /// <summary>
+    /// Function to be used for event subscription.
+    /// Toggles isLoadAttached, targets and the Crane Operation UIs (stats tracking)
+    /// </summary>
+    /// <param name="isLoading"></param>
     void loadLoaded(bool isLoading)
     {
         isLoadAttached = isLoading;
-        ShowTarget(isLoading);
-        if (craneOpsUis == null) Debug.LogError("Unable to find crane ops UIs.", this);
-        else craneOpsUis.SetActive(isLoading);
+    }
+    /// <summary>
+    /// Update the signal text
+    /// </summary>
+    /// <param name="signal"></param>
+    public void UpdateSignalmanText(string signal)
+    {
+        string pretty = Regex.Replace(currentSignal, "([a-z])([A-Z])", "$1 $2");
+        signalText.text = pretty;
     }
 
     // Named methods for event subscription/unsubscription

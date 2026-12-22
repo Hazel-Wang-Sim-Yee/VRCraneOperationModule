@@ -32,6 +32,7 @@ public class CraneSequence : MonoBehaviour
     [Header("Reset Settings")]
     public bool hasEastReached;
     public bool hasNorthReached;
+    public bool isAtHome;
 
     [Header("Controller Buttons")]
     public List<Button> buttons = new List<Button>(); // Array of buttons to be activated/deactivated
@@ -53,7 +54,6 @@ public class CraneSequence : MonoBehaviour
 
     [Header("XR")]
     XRGrabInteractable loadInteractable; // Reference to the XRGrabInteractable component of the load
-    public XRSocketInteractor shackleSocket;
 
     [Header("Script References")]
     [SerializeField] LoadHookSettings loadHookSettings; // Reference to the LoadHookSettings script to manage the load's state
@@ -162,7 +162,7 @@ public class CraneSequence : MonoBehaviour
 
         if (isPracticeMode) return;
         UI.Instance.UpdateScoreText("CollisionStat", FindAnyObjectByType<CollisionManager>().totalCollisions, "Total Collisions");
-        UI.Instance.UpdateScoreText("WrongSignalStat", SignalmanManager.Instance.incorrectSignals, "Wrong Signals");
+        UI.Instance.UpdateScoreText("WrongSignalStat", SignalmanManager.Instance.incorrectSignals, "Incorrect Travel Direction");
         UI.Instance.UpdateScoreText("AccuracyStat", (int)travelAccuracy, "Accuracy");
 
         CSVWriter.Instance.AddEntry(employeeId, employeeName, SignalmanManager.Instance.timeElapsed, FindAnyObjectByType<CollisionManager>().totalCollisions, SignalmanManager.Instance.incorrectSignals, travelAccuracy);
@@ -227,7 +227,7 @@ public class CraneSequence : MonoBehaviour
         {
             if (b.GetComponent<ControllerState>().isButtonPressed)
             {
-                UI.Instance.UpdateFeedbackText($"Stop the crane from moving {b.name} first.");
+                UI.Instance.UpdateFeedbackText("Stop the crane from moving first.");
                 return;
             }
         }
@@ -243,14 +243,18 @@ public class CraneSequence : MonoBehaviour
         startButton.interactable = false;
         stopButton.interactable = false;
 
-        // Reset the crane
-        StartCoroutine(ResetCraneAfterDelay(1.5f));
-        
         // Disable all targets
         foreach (GameObject obj in SignalmanManager.Instance.practiceTargets)
             obj.SetActive(false);
         foreach (GameObject obj in SignalmanManager.Instance.targets)
             obj.SetActive(false);
+        
+        // Reset the crane
+        if (isAtHome)
+            FinishToggle();
+        else
+            StartCoroutine(ResetCraneAfterDelay(1.5f));
+        
     }
 
     /// <summary>
@@ -287,11 +291,25 @@ public class CraneSequence : MonoBehaviour
         travelAccuracy = 100f;
 
         // Update the UIs;
-        UI.Instance.UpdateScoreText("IncorrectSignalsText", 0, "Incorrect Signals");
+        UI.Instance.UpdateScoreText("IncorrectSignalsText", 0, "Incorrect Travel Direction");
         UI.Instance.UpdateScoreText("AccuracyText", 100, "Accuracy");
         UI.Instance.UpdateScoreText("TimeText", 0, "Time Elapsed");
 
         SignalmanManager.Instance.ShowTarget(true);
+    }
+
+    /// <summary>
+    /// When the crane has reached/is at the reset trigger point, reset everything
+    /// </summary>
+    public void FinishToggle()
+    {
+        isTogglingMode = false;
+        ResetStats();
+        Events.Instance.StopMovement();
+        startButton.interactable = true;
+        stopButton.interactable = true;
+        hasEastReached = false;
+        hasNorthReached = false;
     }
 
     /// <summary>
@@ -313,7 +331,7 @@ public class CraneSequence : MonoBehaviour
 
         Events.Instance.StopMovement();
         UI.Instance.UpdateFeedbackText("Reseting crane state..");
-        yield return new WaitForSeconds(delay);
+        yield return new WaitForSeconds(delay); // Let the hook and ropes settle
         
         // 1. Reset East
         Events.Instance.MoveEast();

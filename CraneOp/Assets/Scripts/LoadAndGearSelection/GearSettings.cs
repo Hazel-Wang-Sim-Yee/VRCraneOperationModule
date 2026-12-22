@@ -30,6 +30,10 @@ public class GearSettings : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Set the highlight or unhightlight state of the gear.
+    /// </summary>
+    /// <param name="highlighting"></param>
     public void HighlightUnhighlight(bool highlighting)
     {
         if (highlighting)

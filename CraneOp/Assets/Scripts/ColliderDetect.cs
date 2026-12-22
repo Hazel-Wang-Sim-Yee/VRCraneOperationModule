@@ -90,13 +90,10 @@ public class ColliderDetect : MonoBehaviour
         if (other.name == "Load" && CompareTag("CraneDestination"))
         {
             // Check if the load has reached default position and if the crane is toggling between practice and operation mode
-            if (name == "ResetCheck" && craneSequence.isTogglingMode)
+            if (name == "ResetCheck")
             {
-                craneSequence.isTogglingMode = false;
-                craneSequence.ResetStats();
-                Events.Instance.StopMovement();
-                craneSequence.startButton.interactable = true;
-                craneSequence.stopButton.interactable = true;
+                craneSequence.isAtHome = true;
+                if (craneSequence.isTogglingMode) craneSequence.FinishToggle();
             }
         }
         else if (other.CompareTag("Crane"))
@@ -130,9 +127,10 @@ public class ColliderDetect : MonoBehaviour
             ropeRenderer.enabled = true;
             ropeChildRenderer.enabled = true;
         }*/
-        if ((other.name == "LoadTop" || other.name == "LoadBottom") && CompareTag("CraneDestination"))
+        if (other.name == "LoadBottom" && CompareTag("CraneDestination"))
             // Indicate that the load is no longer in position and change the color of the crane destination to red.
             meshRenderer.material = outsideColor;
+        if (name == "ResetCheck" && other.name == "Load") craneSequence.isAtHome = false;
     }
 
     void OnTriggerStay(Collider other)
@@ -147,30 +145,22 @@ public class ColliderDetect : MonoBehaviour
         if (other.name == "Load" && CompareTag("CraneDestination"))
         {
             // Check if the load has reached default position and if the crane is toggling between practice and operation mode
-            if (name == "ResetCheck" && craneSequence.isTogglingMode)
+            if (name == "ResetCheck")
             {
-                craneSequence.isTogglingMode = false;
-                craneSequence.ResetStats();
-                Events.Instance.StopMovement();
-                craneSequence.startButton.interactable = true;
-                craneSequence.stopButton.interactable = true;
+                craneSequence.isAtHome = true;
+                if (craneSequence.isTogglingMode) craneSequence.FinishToggle();
             }
         }
-        else if ((other.name == "LoadBottom" || other.name == "LoadTop") && CompareTag("CraneDestination"))
+        else if ((other.name == "LoadBottom") && CompareTag("CraneDestination"))
         {
             if (name == "ResetCheck")
-                return;
-
-            bool isFinalTarget = SignalmanManager.Instance.currentTargetIndex >= SignalmanManager.Instance.currentTargets.Length - 1;
-            bool matchesStage = other.name == "LoadBottom" ? isFinalTarget : !isFinalTarget;
-            if (!matchesStage)
                 return;
 
             meshRenderer.material = insideColor;
 
             if (!craneSequence.isCraneMoving)
             {
-                bool settled = pivot == null || pivot.SwingAmount < 3f;
+                bool settled = pivot == null || pivot.SwingAmount < 1f;
                 if (settled)
                 {
                     Rigidbody rb = other.attachedRigidbody;

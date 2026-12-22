@@ -31,7 +31,9 @@ public class SignalmanAnimator : MonoBehaviour
             }
         }
     }
-    static readonly string[] signalNames = { "Start", "Stop", "Up", "Down", "East", "South", "North", "West" };
+
+    // Array that holds all the animation trigger names
+    static readonly string[] signalNames = { "TravelToMe", "TravelAwayFromMe", "TrolleyIn", "TrolleyOut", "TrolleyInSlowly", "TrolleyOutSlowly", "HoistUp", "HoistDown", "HoistUpSlowly", "HoistDownSlowly", "Stop", "EmergencyStop", "Completed" };
 
     void Update()
     {
@@ -41,8 +43,11 @@ public class SignalmanAnimator : MonoBehaviour
         lastSignal = signal;
 
         int index = System.Array.IndexOf(signalNames, signal);   // -1 if not found
-        animationPlayer.PlayAnimationViaInt("Signal", index + 1);  // 0 = idle, 1..8 match your ids
-        PlaySignalAudio(index);
+        animationPlayer.PlayAnimationViaToggle(signal);
+        sm.UpdateSignalmanText(signal);
+
+        // If you want to have audio with the signals, uncomment this
+        // PlaySignalAudio(index);
     }
 
     /// <summary>
