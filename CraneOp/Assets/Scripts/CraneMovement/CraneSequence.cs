@@ -47,6 +47,7 @@ public class CraneSequence : MonoBehaviour
     [SerializeField] float maxDistance = 1f;
 
     [Header("Operation State")]
+    public bool firstButtonPressed = false; // Flag to indicate if a movement button has been pressed
     public bool startButtonPressed = false; // Flag to indicate if the start button has been pressed
     public bool hasOperationStarted = false; // Flag to indicate if the crane operation has started
     public bool hasOperationCompleted = false; // Flag to indicate if the crane operation has completed
@@ -310,6 +311,7 @@ public class CraneSequence : MonoBehaviour
         stopButton.interactable = true;
         hasEastReached = false;
         hasNorthReached = false;
+        firstButtonPressed = false;
     }
 
     /// <summary>

@@ -106,6 +106,7 @@ public class SignalmanManager : MonoBehaviour
     /// </summary>
     public void NextArea()
     {
+        if (!craneSequence.startButtonPressed || !craneSequence.firstButtonPressed) return;
         currentTargetIndex++;
         if (currentTargetIndex >= currentTargets.Length)
         {

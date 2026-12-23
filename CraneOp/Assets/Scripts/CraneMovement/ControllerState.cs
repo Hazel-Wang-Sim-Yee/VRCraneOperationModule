@@ -46,6 +46,7 @@ public class ControllerState : MonoBehaviour, IPointerDownHandler, IPointerUpHan
     /// <param name="e"></param>
     public void OnPointerDown(PointerEventData e)
     {
+        if (!craneSequence.firstButtonPressed) craneSequence.firstButtonPressed = true;
         foreach (ControllerState state in otherButtonStates)
             if (state.isButtonPressed)
                 return;

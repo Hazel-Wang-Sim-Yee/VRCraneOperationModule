@@ -68,7 +68,7 @@ public class LoadHookSettings : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Load"))
+        if (other.gameObject.name == "Load")
         {
             load = other.gameObject;
         }
@@ -76,7 +76,7 @@ public class LoadHookSettings : MonoBehaviour
 
     void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Load") && other.gameObject == load)
+        if (other.gameObject.name == "Load" && other.gameObject == load)
         {
             load = null;
         }
@@ -141,7 +141,8 @@ public class LoadHookSettings : MonoBehaviour
         loadRb.isKinematic = false;
 
         SignalmanManager.Instance.isLoadAttached = true; // Set the isLoadAttached flag to true when the load is attached.
-        shackle.interactionLayers = InteractionLayerMask.GetMask("LockedGear");
+        if (shackle != null)
+            shackle.interactionLayers = InteractionLayerMask.GetMask("LockedGear");
         Events.Instance.LoadLoaded();
     }
 
@@ -168,8 +169,11 @@ public class LoadHookSettings : MonoBehaviour
         StartCoroutine(RestoreCollisionsLater());
 
         SignalmanManager.Instance.isLoadAttached = false; // Set the isLoadAttached flag to false when the load is detached.
-        shackle.interactionLayers = InteractionLayerMask.GetMask("Gear");
-        shackle.interactionLayers |= InteractionLayerMask.GetMask("Shackle");
+        if (shackle != null)
+        {
+            shackle.interactionLayers = InteractionLayerMask.GetMask("Gear");
+            shackle.interactionLayers |= InteractionLayerMask.GetMask("Shackle");
+        }
         Events.Instance.LoadUnloaded();
     }
 

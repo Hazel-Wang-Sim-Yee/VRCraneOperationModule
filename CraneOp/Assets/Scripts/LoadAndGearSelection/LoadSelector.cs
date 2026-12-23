@@ -28,12 +28,11 @@ public class LoadSelector : MonoBehaviour
     {
         public string loadName;
         public GameObject loadPrefab;
-        public List<string> gearNames;
+        public List<string> gearNames; // Leave empty if the load can be directly attached to the hook
         public float hoistDownY;
         public float hoistUpY;
         public float startingRopeLength;
-        public float loadSocketOffsetY;
-        public float targetsYPos;
+        public Vector3 loadSocketOffset;
     }
 
     [Header("Load Tracking")]
@@ -97,7 +96,8 @@ public class LoadSelector : MonoBehaviour
                     b.GetComponent<Image>().sprite = selectedButtonSprite;
             }
 
-            LoadReqGears(optionName);
+            // NOT IN USE DUE TO LOADS GEAR ALREADY BEING TOGETHER WITH PREFAB
+            // LoadReqGears(optionName);
         }
         else if (currentSelectedOption == optionName)
         {
@@ -110,13 +110,14 @@ public class LoadSelector : MonoBehaviour
                     b.GetComponent<Image>().sprite = defaultButtonSprite;
             }
 
+            /* NOT IN USE DUE TO LOADS GEAR ALREADY BEING TOGETHER WITH PREFAB
             foreach(var gear in allGears)
             {
                 GearSettings settings = gear.GetComponent<GearSettings>();
                 if (settings == null) Debug.Log("Gear Settings not found", this);
                 settings.HighlightUnhighlight(false);
             }                
-            gearsToCheck.Clear();
+            gearsToCheck.Clear();*/
         }
 
         LoadDetails details = GetLoad(currentSelectedOption);
@@ -205,8 +206,17 @@ public class LoadSelector : MonoBehaviour
         if (loadSocket != null)
         {
             Vector3 socketPos = loadSocket.transform.localPosition;
-            socketPos.y = details.loadSocketOffsetY;
+            socketPos.y = details.loadSocketOffset.y;
+            socketPos.x = details.loadSocketOffset.x;
+            socketPos.z = details.loadSocketOffset.z;
             loadSocket.transform.localPosition = socketPos;
+
+            // If the load can just attach to the hook directly, enable the loadsocket
+            if (details.gearNames.Count == 0)
+            {
+                GameObject.Find("LoadSocket").GetComponent<XRSocketInteractor>().enabled = true;
+                GameObject.Find("ShackleSocket").SetActive(false);
+            }
         }
         else
         {
@@ -233,6 +243,7 @@ public class LoadSelector : MonoBehaviour
         }
 
         SpawnLoad();
+        /* NOT IN USE DUE TO LOADS GEAR ALREADY BEING TOGETHER WITH PREFAB
         foreach(var grab in allGears)
         {
             var settings = grab.GetComponent<GearSettings>();
@@ -241,7 +252,7 @@ public class LoadSelector : MonoBehaviour
             if (!gearsToCheck.Contains(grab.name)) continue;
             AttachToSocket(grab);
             break;
-        }
+        }*/
         GameObject.Find("ConfirmButton").GetComponent<Button>().interactable = false;
         foreach (Button b in loadOptions)
             b.interactable = false;
