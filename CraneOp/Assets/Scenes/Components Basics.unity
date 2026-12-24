@@ -533,7 +533,8 @@ MonoBehaviour:
   loadingText: {fileID: 2064015398}
   feedbackText: {fileID: 363357036}
   finalScoreCanvas: {fileID: 0}
-  canvasesToRotate: []
+  canvasesToRotate:
+  - {fileID: 652853593}
   greenShortButton: {fileID: 0}
   redShortButton: {fileID: 0}
 --- !u!114 &193027095
@@ -1253,24 +1254,32 @@ PrefabInstance:
       value: 2147483647
       objectReference: {fileID: 0}
     - target: {fileID: 3605909255054892104, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4b997c618fafdf9468462b1fedd89bb5, type: 2}
+    - target: {fileID: 3605909255054892104, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: m_Parameters.widthCurve.m_Curve.Array.data[0].time
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3605909255054892104, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: m_Parameters.widthCurve.m_Curve.Array.data[0].value
-      value: 0.01796341
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3818096964609207606, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: m_Convex
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4305587132315576199, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4b997c618fafdf9468462b1fedd89bb5, type: 2}
+    - target: {fileID: 4305587132315576199, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: m_Parameters.widthCurve.m_Curve.Array.data[0].time
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4305587132315576199, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: m_Parameters.widthCurve.m_Curve.Array.data[0].value
-      value: 0.01796341
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4306543488155978979, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -1293,24 +1302,32 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8555779990696020830, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4b997c618fafdf9468462b1fedd89bb5, type: 2}
+    - target: {fileID: 8555779990696020830, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: m_Parameters.widthCurve.m_Curve.Array.data[0].time
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8555779990696020830, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: m_Parameters.widthCurve.m_Curve.Array.data[0].value
-      value: 0.01796341
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8597855271025995678, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: m_Convex
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8673812460003484034, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4b997c618fafdf9468462b1fedd89bb5, type: 2}
+    - target: {fileID: 8673812460003484034, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: m_Parameters.widthCurve.m_Curve.Array.data[0].time
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8673812460003484034, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: m_Parameters.widthCurve.m_Curve.Array.data[0].value
-      value: 0.01796341
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8800926237110447020, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: ropeLength
@@ -3770,7 +3787,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemFinder
   data:
     itemName: Bridge
-    itemDescription: The bridge is the big horizontal steel beam across the top. It holds the trolley and moves the whole crane forward and backward.
+    itemDescription: The bridge is the large horizontal beam that supports the trolley and moves the crane forward and backward.
     category: 1
     images:
     - {fileID: 21300000, guid: 186b06aa09c1bcd48a48718b8fa6e2f0, type: 3}
@@ -6991,18 +7008,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemFinder
   data:
     itemName: Wire Rope
-    itemDescription: Wire ropes are a fundamental part of any wire rope sling system. They come in many different constructions and different sizes to suit various applications. They also come in different fittings to suit lifting operations needs and requirements.
+    itemDescription: Wire ropes are used in lifting operations and come in different sizes, types and fittings to suit different needs.
     category: 0
     images:
     - {fileID: 21300000, guid: d44fa3469e082a24793c250fc71db04b, type: 3}
     - {fileID: 21300000, guid: c8754bc709707f548b0b29ea25703f90, type: 3}
     possibleDefects:
-    - Rope is twisted or kinked
-    - Wrong color code or expired inspection tag
-    - Broken or frayed wire strands
+    - Twisted
+    - Kinked
+    - Bird Caging
     - No defect (Safe to use)
-    currentDefect: Rope is twisted or kinked
-    defectImage: {fileID: 21300000, guid: 1e6406d12ee92dd4795e88a9f66eb91c, type: 3}
+    currentDefect: Bird Caging
+    defectImage: {fileID: 21300000, guid: e42dcc2af65d82a428600e194fbdd341, type: 3}
     itemColliders:
     - {fileID: 1159572791}
     arrowLoc: {fileID: 879371814}
@@ -7205,15 +7222,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemFinder
   data:
     itemName: Pendant
-    itemDescription: The pendant is the handheld remote used to move the crane. The big Red Button is the Emergency Stop - press it to cut power right away. The Green Button is the Start - press it to begin operations.
+    itemDescription: The pendant controls crane movement. The Red Button stops operations immediately, while the Green Button starts them.
     category: 0
     images:
     - {fileID: 21300000, guid: 6f73b2177f5a721448d53d0b36008d5b, type: 3}
-    - {fileID: 0}
+    - {fileID: 21300000, guid: 0c1451110e82d11459c6094c93bb5edd, type: 3}
     possibleDefects:
-    - Red Emergency Stop button is broken or stuck
-    - Direction button is stuck or not working
-    - Cracked remote body or torn cable
+    - Cable wear and tear
+    - Knob broken/loose
+    - Emergency stop/movement button not functioning
     - No defect (Safe to use)
     currentDefect: No defect (Safe to use)
     defectImage: {fileID: 21300000, guid: e0d04ee86e903a74b80a13ee0244aad9, type: 3}
@@ -9650,18 +9667,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemFinder
   data:
     itemName: Hook Block
-    itemDescription: This is the hook block. It holds the hook which is used to help attach the slings to the load.
+    itemDescription: A hook block is a crane component that holds the hook and pulleys. It is used to lift and lower heavy loads.
     category: 0
     images:
-    - {fileID: 21300000, guid: 78557a51f05c48f4a8c32591a17f727c, type: 3}
+    - {fileID: 21300000, guid: a80598de0b1c42644bec407dae898a93, type: 3}
     - {fileID: 21300000, guid: de92da1fe330fb341b0fd39ba6ea34d5, type: 3}
     possibleDefects:
-    - Wear or cracks in the saddle of the hook
-    - Wear or cracks at the neck of the hook
-    - Distortion or opening at the throat section
+    - Wears and cracks
+    - Missing latch
+    - Throat opening
     - No defect (Safe to use)
-    currentDefect: No defect (Safe to use)
-    defectImage: {fileID: 21300000, guid: 83a9f224c0b3a2449b944fa7aabb7d7b, type: 3}
+    currentDefect: Missing latch
+    defectImage: {fileID: 21300000, guid: dc54a7f43a0f7744fb42efa27161cd54, type: 3}
     itemColliders:
     - {fileID: 0}
     - {fileID: 0}
@@ -46871,18 +46888,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemFinder
   data:
     itemName: Rail
-    itemDescription: The rail is the metal track attached along one side of the bridge.
+    itemDescription: The handrail provides support and helps prevent personnel from falling while accessing the crane.
     category: 0
     images:
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: 21300000, guid: 695babef411fa8b4f945ffbe45879eaf, type: 3}
+    - {fileID: 21300000, guid: c8f1f89949bec3846bec71a7e8fe3b6a, type: 3}
     possibleDefects:
-    - Rail is bent or cracked
-    - End-stop bumper is missing
-    - Bolts are loose or objects blocking the track
+    - Cracked
+    - Bent
+    - Rusting
     - No defect (Safe to use)
     currentDefect: No defect (Safe to use)
-    defectImage: {fileID: 0}
+    defectImage: {fileID: 21300000, guid: 74a8010f6721ed141a95631e92866b25, type: 3}
     itemColliders:
     - {fileID: 2007580688}
     - {fileID: 2007580683}
