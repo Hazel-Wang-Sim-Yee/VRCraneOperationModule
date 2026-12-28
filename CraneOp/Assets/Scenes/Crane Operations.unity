@@ -48027,19 +48027,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 968455190}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 968455192}
-        m_TargetAssemblyTypeName: ControllerState, Assembly-CSharp
-        m_MethodName: ToggleButtonState
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &968455190
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -48100,7 +48088,7 @@ MonoBehaviour:
   - {fileID: 1428151728}
   - {fileID: 1349026594}
   - {fileID: 1157646713}
-  craneMoveAudio: {fileID: 8300000, guid: c568637fedc147a42a665305d41d0e43, type: 3}
+  craneMoveAudio: {fileID: 8300000, guid: 3d8a506f487515044b3280a2e8587097, type: 3}
   audioSource: {fileID: 2001212798}
 --- !u!1 &974342379
 GameObject:
@@ -51022,19 +51010,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1157646711}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1157646713}
-        m_TargetAssemblyTypeName: ControllerState, Assembly-CSharp
-        m_MethodName: ToggleButtonState
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1157646711
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51095,7 +51071,7 @@ MonoBehaviour:
   - {fileID: 1428151728}
   - {fileID: 1349026594}
   - {fileID: 968455192}
-  craneMoveAudio: {fileID: 8300000, guid: c568637fedc147a42a665305d41d0e43, type: 3}
+  craneMoveAudio: {fileID: 8300000, guid: 3d8a506f487515044b3280a2e8587097, type: 3}
   audioSource: {fileID: 2001212798}
 --- !u!1 &1172465080
 GameObject:
@@ -53863,19 +53839,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1349026592}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1349026594}
-        m_TargetAssemblyTypeName: ControllerState, Assembly-CSharp
-        m_MethodName: ToggleButtonState
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1349026592
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -53936,7 +53900,7 @@ MonoBehaviour:
   - {fileID: 1428151728}
   - {fileID: 1157646713}
   - {fileID: 968455192}
-  craneMoveAudio: {fileID: 8300000, guid: c568637fedc147a42a665305d41d0e43, type: 3}
+  craneMoveAudio: {fileID: 8300000, guid: 3d8a506f487515044b3280a2e8587097, type: 3}
   audioSource: {fileID: 2001212798}
 --- !u!1 &1358699187 stripped
 GameObject:
@@ -54722,19 +54686,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1428151726}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1428151728}
-        m_TargetAssemblyTypeName: ControllerState, Assembly-CSharp
-        m_MethodName: ToggleButtonState
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1428151726
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -54795,7 +54747,7 @@ MonoBehaviour:
   - {fileID: 1349026594}
   - {fileID: 1157646713}
   - {fileID: 968455192}
-  craneMoveAudio: {fileID: 8300000, guid: c568637fedc147a42a665305d41d0e43, type: 3}
+  craneMoveAudio: {fileID: 8300000, guid: 3d8a506f487515044b3280a2e8587097, type: 3}
   audioSource: {fileID: 2001212798}
 --- !u!1 &1440635136
 GameObject:
@@ -55229,7 +55181,7 @@ MonoBehaviour:
   - {fileID: 1349026594}
   - {fileID: 1157646713}
   - {fileID: 968455192}
-  craneMoveAudio: {fileID: 8300000, guid: c568637fedc147a42a665305d41d0e43, type: 3}
+  craneMoveAudio: {fileID: 8300000, guid: bc790542c42d40e409bbff075e4cb062, type: 3}
   audioSource: {fileID: 2001212798}
 --- !u!114 &1474108585
 MonoBehaviour:
@@ -55274,19 +55226,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1474108586}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1474108584}
-        m_TargetAssemblyTypeName: ControllerState, Assembly-CSharp
-        m_MethodName: ToggleButtonState
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1474108586
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60520,19 +60460,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1981940578}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1981940577}
-        m_TargetAssemblyTypeName: ControllerState, Assembly-CSharp
-        m_MethodName: ToggleButtonState
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1981940577
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60555,7 +60483,7 @@ MonoBehaviour:
   - {fileID: 1349026594}
   - {fileID: 1157646713}
   - {fileID: 968455192}
-  craneMoveAudio: {fileID: 8300000, guid: c568637fedc147a42a665305d41d0e43, type: 3}
+  craneMoveAudio: {fileID: 8300000, guid: bc790542c42d40e409bbff075e4cb062, type: 3}
   audioSource: {fileID: 2001212798}
 --- !u!114 &1981940578
 MonoBehaviour:
