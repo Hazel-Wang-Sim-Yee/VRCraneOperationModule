@@ -12,8 +12,7 @@ public class ColliderDetect : MonoBehaviour
     [Header("Collision Settings")]
     public int collisions = 0;
     bool ableToCollide = true;
-    Coroutine collisionCoroutine; // Store the coroutine to prevent multiple coroutines from running simultaneously
-    float collisionCooldown = 2f;
+
 
     [Header("Script References")]
     [SerializeField] private CraneSequence craneSequence;
@@ -48,18 +47,17 @@ public class ColliderDetect : MonoBehaviour
     void OnCollisionEnter(Collision collision)
     {
         if (collision.gameObject.name == "Load")
+        {
             if (ableToCollide)
-                collisionCoroutine = StartCoroutine(ResetCollision());
+            {
+                ableToCollide = false;
+                collisions++;
+            }
+        }
     }
 
     void OnDisable()
     {
-        if (collisionCoroutine != null)
-        {
-            StopCoroutine(collisionCoroutine);
-            collisionCoroutine = null;
-        }
-
         ableToCollide = false;
     }
 
@@ -68,20 +66,6 @@ public class ColliderDetect : MonoBehaviour
         ableToCollide = true;
         if (CompareTag("CraneDestination") && meshRenderer != null)
             meshRenderer.material = outsideColor; // Reset the color of the crane destination to red when enabled
-    }
-
-    /// <summary>
-    /// Coroutine to prevent multiple collisions from being counted within a short time frame.
-    /// It increments the collision count, disables further collisions for a set cooldown period, and then re-enables collision detection.
-    /// </summary>
-    /// <returns></returns>
-    IEnumerator ResetCollision()
-    {
-        collisions++;
-        ableToCollide = false;
-        yield return new WaitForSeconds(collisionCooldown);
-        ableToCollide = true;
-        collisionCoroutine = null;
     }
 
     void OnTriggerEnter(Collider other)
@@ -154,7 +138,11 @@ public class ColliderDetect : MonoBehaviour
         else if ((other.name == "LoadBottom") && CompareTag("CraneDestination"))
         {
             if (name == "ResetCheck")
+            {
+                if (craneSequence.isTogglingMode)
+                    craneSequence.FinishToggle();
                 return;
+            }
 
             meshRenderer.material = insideColor;
 

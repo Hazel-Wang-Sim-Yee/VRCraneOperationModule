@@ -634,7 +634,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SFXHandler
   audioSource: {fileID: 1216179533}
   correct: {fileID: 8300000, guid: 825e0effc6db8d74a80e4d2365b1354b, type: 3}
-  wrong: {fileID: 0}
+  wrong: {fileID: 8300000, guid: 0ab33e34972e61c4da33d11f13d4b58e, type: 3}
   completed: {fileID: 8300000, guid: 6569f24f651591f469b4839fe1bbecc6, type: 3}
 --- !u!1 &205351548
 GameObject:
@@ -1192,6 +1192,10 @@ PrefabInstance:
     - target: {fileID: 7440951791962400, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: m_Name
       value: Crane
+      objectReference: {fileID: 0}
+    - target: {fileID: 7440951791962400, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1021559128439116415, guid: a839bfa1c6eba0a48ab8a65dfa717523, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -2331,6 +2335,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1594671071}
     m_Modifications:
+    - target: {fileID: 207263896709529454, guid: 0e35c0d6e16a6bc419f4c4c7e3a1fd7c, type: 3}
+      propertyPath: m_Camera
+      value: 
+      objectReference: {fileID: 2000669007}
+    - target: {fileID: 207263896709529454, guid: 0e35c0d6e16a6bc419f4c4c7e3a1fd7c, type: 3}
+      propertyPath: m_PlaneDistance
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2359131749132057796, guid: 0e35c0d6e16a6bc419f4c4c7e3a1fd7c, type: 3}
       propertyPath: m_Name
       value: FeedbackUI
@@ -2833,7 +2845,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1178791450436251564, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_RequestedTrackingOriginMode
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1717954561962503725, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_Name
@@ -2926,9 +2938,6 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 1767192434, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 871629317}
     - targetCorrespondingSourceObject: {fileID: 8366379412631108205, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2096134538}
@@ -3118,8 +3127,8 @@ Transform:
   m_GameObject: {fileID: 480129295}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -6.824, y: 1.045, z: 44.934}
-  m_LocalScale: {x: 0.65, y: 0.04333332, z: 0.8666666}
+  m_LocalPosition: {x: -6.824, y: 1.024, z: 44.934}
+  m_LocalScale: {x: 0.25, y: 0.016666664, z: 0.33333334}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 381510552}
@@ -5520,7 +5529,7 @@ GameObject:
   - component: {fileID: 871629317}
   - component: {fileID: 871629319}
   m_Layer: 0
-  m_Name: PlayerCollider
+  m_Name: Arrow
   m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5534,12 +5543,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 871629316}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -7.97, y: 2, z: 41.55}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2000669011}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!120 &871629319
 LineRenderer:
@@ -7083,6 +7092,10 @@ PrefabInstance:
     - target: {fileID: 4715701173949231606, guid: b801eea9db550b2479d929a2ae865d9c, type: 3}
       propertyPath: m_Layer
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4715701173949231606, guid: b801eea9db550b2479d929a2ae865d9c, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5348686012641094476, guid: b801eea9db550b2479d929a2ae865d9c, type: 3}
       propertyPath: m_LocalScale.x
@@ -11106,6 +11119,10 @@ PrefabInstance:
     - target: {fileID: 8135023674665499069, guid: 58d0a4ac86f2348deb02f3880c71378e, type: 3}
       propertyPath: m_Name
       value: XR Interaction Simulator
+      objectReference: {fileID: 0}
+    - target: {fileID: 8135023674665499069, guid: 58d0a4ac86f2348deb02f3880c71378e, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8518324294302271954, guid: 58d0a4ac86f2348deb02f3880c71378e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -22869,6 +22886,10 @@ PrefabInstance:
     - target: {fileID: 2881139278725767524, guid: b237795ffa76eb548a05858a92bf9387, type: 3}
       propertyPath: m_Name
       value: Yard
+      objectReference: {fileID: 0}
+    - target: {fileID: 2881139278725767524, guid: b237795ffa76eb548a05858a92bf9387, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2881139278725767524, guid: b237795ffa76eb548a05858a92bf9387, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -46820,11 +46841,6 @@ Camera:
   m_CorrespondingSourceObject: {fileID: 1767192439, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
   m_PrefabInstance: {fileID: 441087506}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &2000669011 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1767192434, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
-  m_PrefabInstance: {fileID: 441087506}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &2000669012
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -47793,6 +47809,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1594671071}
     m_Modifications:
+    - target: {fileID: 2687935706758543779, guid: 95641487ba93b984589a5b176272bdb9, type: 3}
+      propertyPath: m_Camera
+      value: 
+      objectReference: {fileID: 2000669007}
+    - target: {fileID: 2687935706758543779, guid: 95641487ba93b984589a5b176272bdb9, type: 3}
+      propertyPath: m_PlaneDistance
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 5691883457541533805, guid: 95641487ba93b984589a5b176272bdb9, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -48601,6 +48625,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4715701173949231606, guid: b801eea9db550b2479d929a2ae865d9c, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5348686012641094476, guid: b801eea9db550b2479d929a2ae865d9c, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.015515466
@@ -48696,6 +48724,10 @@ PrefabInstance:
     - target: {fileID: 1763462499258644704, guid: 90d48502e89c505419322e0ce42ed9e4, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2296903094615964730, guid: 90d48502e89c505419322e0ce42ed9e4, type: 3}
+      propertyPath: m_PresetInfoIsWorld
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2359931034325498836, guid: 90d48502e89c505419322e0ce42ed9e4, type: 3}
       propertyPath: m_AnchorMax.y
@@ -49037,6 +49069,7 @@ SceneRoots:
   - {fileID: 2092139010}
   - {fileID: 1803478563}
   - {fileID: 1785407540}
+  - {fileID: 871629317}
   - {fileID: 1594671071}
   - {fileID: 271917890}
   - {fileID: 1210913194}

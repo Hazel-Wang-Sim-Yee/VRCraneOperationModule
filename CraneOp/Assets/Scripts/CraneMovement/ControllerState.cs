@@ -72,6 +72,7 @@ public class ControllerState : MonoBehaviour, IPointerDownHandler, IPointerUpHan
             audioSource.clip = null;
         }
         audioSource.clip = craneMoveAudio;
+        audioSource.volume = 1f;
         audioSource.Play();
     }
 
@@ -88,6 +89,7 @@ public class ControllerState : MonoBehaviour, IPointerDownHandler, IPointerUpHan
         craneSequence.SetCraneMovingState(false);
         audioSource.Stop();
         audioSource.clip = null;
+        audioSource.volume = 0f;
     }
 
     /// <summary>
